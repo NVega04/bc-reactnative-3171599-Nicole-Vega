@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "semana-01-proyecto",
-    "slug": "semana-01-proyecto",
+    "name": "Construir SAS",
+    "slug": "construir-sas",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -13,15 +13,20 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.bootcamp.semana01"
+      "bundleIdentifier": "com.construir.sas"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0d1117"
       },
-      "package": "com.bootcamp.semana01"
+      "package": "com.construir.sas"
     },
-    "sdkVersion": "53.0.0"
+    "sdkVersion": "56.0.0",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    }
   }
 }

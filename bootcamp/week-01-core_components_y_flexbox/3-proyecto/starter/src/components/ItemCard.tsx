@@ -1,10 +1,3 @@
-// ============================================================
-// COMPONENT: ItemCard
-// ============================================================
-// Tarjeta reutilizable para mostrar un elemento del dominio.
-// Este componente se renderiza por cada item en HomeScreen.
-// ============================================================
-
 import React from 'react';
 import {
   View,
@@ -13,81 +6,117 @@ import {
   Pressable,
   StyleSheet,
 } from 'react-native';
-import { Item } from '../types';
+import { Project } from '../types';
 
 interface ItemCardProps {
-  item: Item;
-  onPress: (item: Item) => void;
+  item: Project;
+  onPress: (item: Project) => void;
 }
 
 export function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
   return (
-    // TODO: Implementar el layout de la tarjeta usando Flexbox
-    // La tarjeta debe mostrar: imagen, nombre, subtítulo y un botón de acción
-    //
-    // Estructura sugerida:
-    // <Pressable style={...} onPress={() => onPress(item)}>
-    //   <Image source={{ uri: item.imageUri }} style={...} resizeMode="cover" />
-    //   <View style={...}>
-    //     <Text style={...}>{item.name}</Text>
-    //     <Text style={...}>{item.subtitle}</Text>
-    //     {/* TODO: Agrega las propiedades específicas de tu dominio */}
-    //   </View>
-    // </Pressable>
-    <View style={styles.placeholder}>
-      <Text style={styles.placeholderText}>ItemCard — por implementar</Text>
-      <Text style={styles.placeholderHint}>{item.name}</Text>
-    </View>
+    <Pressable
+      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+      onPress={() => onPress(item)}
+    >
+      <Image
+        source={{ uri: item.imageUri }}
+        style={styles.cardImage}
+        resizeMode="cover"
+      />
+
+      <View style={styles.cardBody}>
+        <Text style={styles.cardName}>{item.name}</Text>
+        <Text style={styles.cardClient}>{item.client}</Text>
+        <Text style={styles.cardLocation}>{item.location}</Text>
+
+        <View style={styles.progressContainer}>
+          <Text style={styles.progressLabel}>Avance: {item.progress}%</Text>
+          <View style={styles.progressTrack}>
+            <View
+              style={[styles.progressFill, { width: `${item.progress}%` }]}
+            />
+          </View>
+        </View>
+
+        <View style={styles.actionArea}>
+          <Text style={styles.actionText}>Ver detalles</Text>
+          <Text style={styles.actionArrow}>→</Text>
+        </View>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  // TODO: Reemplaza estos estilos placeholder con los de tu tarjeta
-  placeholder: {
+  card: {
     backgroundColor: '#161b22',
     borderRadius: 12,
-    padding: 24,
-    marginBottom: 12,
+    marginBottom: 16,
+    overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#30363d',
-    borderStyle: 'dashed',
-    alignItems: 'center',
   },
-  placeholderText: {
+  cardPressed: {
+    opacity: 0.8,
+  },
+  cardImage: {
+    width: '100%',
+    height: 160,
+  },
+  cardBody: {
+    padding: 16,
+  },
+  cardName: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#ffffff',
+  },
+  cardClient: {
+    fontSize: 14,
     color: '#8b949e',
+    marginTop: 2,
+  },
+  cardLocation: {
+    fontSize: 13,
+    color: '#58a6ff',
+    marginTop: 2,
+  },
+  progressContainer: {
+    marginTop: 12,
+  },
+  progressLabel: {
     fontSize: 12,
+    color: '#8b949e',
     marginBottom: 4,
   },
-  placeholderHint: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: 'bold',
+  progressTrack: {
+    height: 6,
+    backgroundColor: '#21262d',
+    borderRadius: 3,
+    overflow: 'hidden',
   },
-
-  // Estilos sugeridos para la tarjeta real — descomenta y adapta:
-  // card: {
-  //   backgroundColor: '#161b22',
-  //   borderRadius: 12,
-  //   marginBottom: 12,
-  //   overflow: 'hidden',
-  //   borderWidth: 1,
-  //   borderColor: '#30363d',
-  // },
-  // cardImage: {
-  //   width: '100%',
-  //   height: 160,
-  // },
-  // cardBody: {
-  //   padding: 16,
-  //   gap: 4,
-  // },
-  // cardName: {
-  //   fontSize: 18,
-  //   fontWeight: 'bold',
-  //   color: '#ffffff',
-  // },
-  // cardSubtitle: {
-  //   fontSize: 14,
-  //   color: '#8b949e',
-  // },
+  progressFill: {
+    height: '100%',
+    backgroundColor: '#3fb950',
+    borderRadius: 3,
+  },
+  actionArea: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#30363d',
+  },
+  actionText: {
+    fontSize: 14,
+    color: '#58a6ff',
+    fontWeight: '600',
+  },
+  actionArrow: {
+    fontSize: 16,
+    color: '#58a6ff',
+  },
 });

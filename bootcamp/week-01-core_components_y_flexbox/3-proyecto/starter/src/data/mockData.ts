@@ -1,43 +1,36 @@
-// ============================================================
-// MOCK DATA — src/data/mockData.ts
-// ============================================================
-// Datos de ejemplo para tu dominio asignado.
-// Reemplaza estos datos con información coherente a tu dominio.
-// ============================================================
+import { Project } from '../types';
 
-import { Item } from '../types';
-
-// TODO: Reemplaza los valores por datos reales de tu dominio
-// Usa imágenes representativas — puedes usar URLs de picsum.photos
-// o incluir imágenes locales en assets/
-
-export const MOCK_ITEMS: Item[] = [
+export const MOCK_ITEMS: Project[] = [
   {
     id: '1',
-    name: 'Nombre del elemento 1',
-    subtitle: 'Subtítulo o descripción corta',
-    imageUri: 'https://picsum.photos/seed/item1/300/200',
-    // TODO: Agrega las propiedades específicas de tu dominio
+    name: 'Edificio Torre Central',
+    imageUri: 'https://picsum.photos/seed/construction1/300/200',
+    client: 'Grupo Empresarial Andino',
+    location: 'Carrera 45 #32-10, Medellín',
+    progress: 65,
   },
   {
     id: '2',
-    name: 'Nombre del elemento 2',
-    subtitle: 'Subtítulo o descripción corta',
-    imageUri: 'https://picsum.photos/seed/item2/300/200',
-    // TODO: Agrega las propiedades específicas de tu dominio
+    name: 'Conjunto Residencial Los Pinos',
+    imageUri: 'https://picsum.photos/seed/construction2/300/200',
+    client: 'Constructora Hogar Propio S.A.',
+    location: 'Vereda El Tablazo, Rionegro',
+    progress: 40,
   },
   {
     id: '3',
-    name: 'Nombre del elemento 3',
-    subtitle: 'Subtítulo o descripción corta',
-    imageUri: 'https://picsum.photos/seed/item3/300/200',
-    // TODO: Agrega las propiedades específicas de tu dominio
+    name: 'Centro Comercial Plaza Norte',
+    imageUri: 'https://picsum.photos/seed/construction3/300/200',
+    client: 'Inversiones Plaza Mayor',
+    location: 'Autopista Norte Km 12, Bello',
+    progress: 80,
   },
   {
     id: '4',
-    name: 'Nombre del elemento 4',
-    subtitle: 'Subtítulo o descripción corta',
-    imageUri: 'https://picsum.photos/seed/item4/300/200',
-    // TODO: Agrega las propiedades específicas de tu dominio
+    name: 'Puente Vehicular Río Claro',
+    imageUri: 'https://picsum.photos/seed/construction4/300/200',
+    client: 'Gobernación de Antioquia',
+    location: 'Vía Puerto Berrío, Sonsón',
+    progress: 25,
   },
 ];
