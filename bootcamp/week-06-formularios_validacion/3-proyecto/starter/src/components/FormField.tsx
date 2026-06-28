@@ -1,6 +1,6 @@
 // src/components/FormField.tsx
 // Componente reutilizable que encapsula Controller + TextInput + error.
-// TODO: conectar con control del formulario.
+// Usado en los formularios de creación y edición de proyectos de construcción.
 
 import React from 'react';
 import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
@@ -13,19 +13,14 @@ import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 // ──────────────────────────────────────────────────────────
 
 interface FormFieldProps<T extends FieldValues> extends TextInputProps {
-  // TODO: tipar correctamente con los generics de React Hook Form
-  // control: Control<T>
-  // name: FieldPath<T>
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  control: Control<any>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  name: FieldPath<any>;
+  control: Control<T>;
+  name: FieldPath<T>;
   label: string;
   errorMessage?: string;
 }
 
 // ──────────────────────────────────────────────────────────
-// Componente
+// Componente — encapsula la lógica de Controller de RHF
 // ──────────────────────────────────────────────────────────
 
 export function FormField<T extends FieldValues>({
@@ -35,36 +30,28 @@ export function FormField<T extends FieldValues>({
   errorMessage,
   ...textInputProps
 }: FormFieldProps<T>): React.JSX.Element {
+  const hasError = !!errorMessage;
+
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
 
-      {/* TODO: implementar el Controller que conecta el campo con useForm */}
-      {/* ─────────────────────────────────────────────────────────────────
-        <Controller
-          control={control}
-          name={name}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, !!errorMessage && styles.inputError]}
-              value={typeof value === 'number' ? String(value) : value ?? ''}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              placeholderTextColor={COLORS.textMuted}
-              {...textInputProps}
-            />
-          )}
-        />
-      ───────────────────────────────────────────────────────────────── */}
-
-      {/* Placeholder hasta que implementes el Controller */}
-      <TextInput
-        style={[styles.input, !!errorMessage && styles.inputError]}
-        placeholderTextColor={COLORS.textMuted}
-        {...textInputProps}
+      <Controller
+        control={control}
+        name={name}
+        render={({ field: { onChange, onBlur, value } }) => (
+          <TextInput
+            style={[styles.input, hasError && styles.inputError]}
+            value={typeof value === 'number' ? String(value) : value ?? ''}
+            onChangeText={onChange}
+            onBlur={onBlur}
+            placeholderTextColor={COLORS.textMuted}
+            {...textInputProps}
+          />
+        )}
       />
 
-      {/* Mensaje de error — siempre reserva espacio para evitar layout jumps */}
+      {/* Mensaje de error — reserva espacio para evitar saltos en el layout */}
       <Text style={styles.error} numberOfLines={1}>
         {errorMessage ?? ''}
       </Text>

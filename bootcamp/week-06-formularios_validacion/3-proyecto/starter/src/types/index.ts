@@ -1,23 +1,26 @@
 // src/types/index.ts
-// Tipos de datos del dominio — adapta los campos a tu dominio asignado
+// Tipos de datos del dominio de construcción — Construimos SAS
 
-export interface Item {
+export interface Project {
   id: number;
-  title: string;   // TODO: renombrar al concepto de tu dominio (ej. name, productName)
-  body: string;    // TODO: renombrar (ej. description, notes)
+  userId: number;
+  name: string;   // Nombre del proyecto de obra
+  location: string; // Ubicación de la obra
+  budget: number;   // Presupuesto en pesos
+}
+
+// Payload para crear un nuevo proyecto (sin id — lo asigna el servidor)
+export interface CreateProjectPayload {
+  name: string;
+  location: string;
+  budget: number;
   userId: number;
 }
 
-// Payload para crear un ítem nuevo (sin id — lo asigna el servidor)
-export interface CreateItemPayload {
-  title: string;
-  body: string;
-  userId: number;
-}
-
-// Payload para actualizar (id requerido + campos editables)
-export interface UpdateItemPayload {
+// Payload para actualizar un proyecto existente (id requerido + campos editables)
+export interface UpdateProjectPayload {
   id: number;
-  title: string;
-  body: string;
+  name: string;
+  location: string;
+  budget: number;
 }

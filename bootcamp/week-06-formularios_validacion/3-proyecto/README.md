@@ -6,7 +6,9 @@ Implementar formularios Create y Edit con validación Zod aplicados a tu **domin
 
 ## 📋 Tu Dominio Asignado
 
-**Dominio**: [El instructor te asignará tu dominio único al inicio del bootcamp]
+**Dominio**: **Construimos SAS** — Empresa de construcción de obras civiles.
+
+Entidad principal: **Proyecto** (obra). Cada proyecto tiene nombre, ubicación y presupuesto.
 
 > 📌 Tu implementación debe ser coherente con tu dominio. No copies implementaciones de otros aprendices.
 
@@ -19,6 +21,7 @@ Implementar formularios Create y Edit con validación Zod aplicados a tu **domin
 | Gimnasio | Nombre miembro, email, plan | Email válido, plan enum |
 | Restaurante | Nombre platillo, precio, categoría | Precio > 0, categoría requerida |
 | Hotel | Nombre habitación, precio/noche, capacidad | Precio > 0, capacidad 1-10 |
+| **Construimos SAS** | **Nombre proyecto, ubicación, presupuesto** | **Presupuesto > 0, campos requeridos** |
 
 ## 🗂️ Estructura del Starter
 
@@ -33,19 +36,19 @@ starter/
     │   ├── types.ts                 — RootStackParamList
     │   └── RootNavigator.tsx        — Stack: Home, Create, Edit
     ├── schemas/
-    │   └── itemSchema.ts            — z.object + ItemFormData (TODO: adaptar)
+    │   └── projectSchema.ts         — z.object + ProjectFormData
     ├── components/
-    │   └── FormField.tsx            — Controller + TextInput + error (TODO)
+    │   └── FormField.tsx            — Controller + TextInput + error
     ├── screens/
-    │   ├── HomeScreen.tsx           — lista con TanStack Query
-    │   ├── CreateScreen.tsx         — formulario Create (TODO: conectar)
-    │   └── EditScreen.tsx           — formulario Edit con defaultValues (TODO)
+    │   ├── HomeScreen.tsx           — lista de proyectos con TanStack Query
+    │   ├── CreateScreen.tsx         — formulario para crear proyecto
+    │   └── EditScreen.tsx           — formulario para editar proyecto con defaultValues
     ├── hooks/
-    │   └── useItems.ts              — useItems, useCreateItem, useUpdateItem
+    │   └── useProjects.ts           — useProjects, useCreateProject, useUpdateProject
     ├── services/
     │   └── api.ts                   — Axios instance
     ├── types/
-    │   └── index.ts                 — Item, CreateItemPayload, UpdateItemPayload
+    │   └── index.ts                 — Project, CreateProjectPayload, UpdateProjectPayload
     └── theme/
         └── index.ts
 ```
@@ -53,8 +56,8 @@ starter/
 ## ✅ Requisitos Funcionales
 
 1. **`FormField` genérico**: componente que encapsule `Controller` + `TextInput` + mensaje de error. Reutilizado en Create y Edit.  
-2. **`CreateScreen`**: formulario con al menos 2 campos, validación Zod, mutations con TanStack Query (`useCreateItem`). Navega atrás en `onSuccess`.  
-3. **`EditScreen`**: mismo formulario pero con `defaultValues` cargados desde `useItemById`. Usa `reset()` en `useEffect` cuando lleguen los datos.  
+2. **`CreateScreen`**: formulario con 3 campos (nombre, ubicación, presupuesto), validación Zod, mutations con TanStack Query (`useCreateProject`). Navega atrás en `onSuccess`.  
+3. **`EditScreen`**: mismo formulario pero con `defaultValues` cargados desde `useProjectById`. Usa `reset()` en `useEffect` cuando lleguen los datos.  
 4. **Validación activa**: errores visibles bajo cada campo incorrecto al intentar enviar.  
 5. **Estado de carga**: botón deshabilitado y spinner durante `isSubmitting`.
 
@@ -69,7 +72,7 @@ pnpm start
 ## 🛠️ Entregables
 
 1. App funcional en simulador iOS y/o Android
-2. Código adaptado a tu dominio (nombre de campos, validaciones coherentes)
+2. Código adaptado a tu dominio (nombre de campos, validaciones coherentes con construcción)
 3. `FormField` reutilizado en ambas pantallas
 
 ## 📊 Criterios de Evaluación

@@ -1,6 +1,7 @@
 // src/screens/CreateScreen.tsx
-// Formulario para crear un nuevo ítem.
-// TODO: conectar useForm + zodResolver + useCreateItem mutation.
+// Formulario para registrar un nuevo proyecto de construcción.
+// Usa React Hook Form + Zod para validación y TanStack Query para la mutación.
+// Dominio: Construimos SAS
 
 import React from 'react';
 import {
@@ -14,60 +15,52 @@ import {
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
 import { FormField } from '../components/FormField';
-
-// TODO: importar useForm y zodResolver
-// import { useForm } from 'react-hook-form';
-// import { zodResolver } from '@hookform/resolvers/zod';
-// import { itemSchema, type ItemFormData } from '../schemas/itemSchema';
-
-// TODO: importar el hook de mutación
-// import { useCreateItem } from '../hooks/useItems';
+import { projectSchema, type ProjectFormData } from '../schemas/projectSchema';
+import { useCreateProject } from '../hooks/useProjects';
 
 type CreateNavProp = NativeStackNavigationProp<RootStackParamList, 'Create'>;
 
 // ──────────────────────────────────────────────
-// PANTALLA
+// PANTALLA — crear proyecto de obra
 // ──────────────────────────────────────────────
 
 export function CreateScreen(): React.JSX.Element {
   const navigation = useNavigation<CreateNavProp>();
 
-  // TODO: inicializar useForm con zodResolver
-  // ─────────────────────────────────────────────
-  // const {
-  //   control,
-  //   handleSubmit,
-  //   formState: { errors, isSubmitting },
-  // } = useForm<ItemFormData>({
-  //   resolver: zodResolver(itemSchema),
-  //   defaultValues: { title: '', body: '' },
-  // });
+  // Configurar useForm con validación Zod
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ProjectFormData>({
+    resolver: zodResolver(projectSchema),
+    defaultValues: { name: '', location: '', budget: 0 },
+  });
 
-  // TODO: inicializar la mutation
-  // const { mutate: createItem } = useCreateItem();
+  // Mutación para crear un nuevo proyecto
+  const { mutate: createProject } = useCreateProject();
 
-  // Placeholder hasta que implementes el TODO
-  const isSubmitting = false;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const errors: any = {};
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const control: any = undefined;
-
-  // TODO: implementar la función onSubmit
-  // ─────────────────────────────────────────────
-  // function onSubmit(data: ItemFormData): void {
-  //   createItem(
-  //     { title: data.title, body: data.body ?? '', userId: 1 },
-  //     {
-  //       onSuccess: () => navigation.goBack(),
-  //     },
-  //   );
-  // }
+  // Maneja el envío del formulario: crea el proyecto y navega atrás
+  function onSubmit(data: ProjectFormData): void {
+    createProject(
+      {
+        name: data.name,
+        location: data.location,
+        budget: data.budget,
+        userId: 1,
+      },
+      {
+        onSuccess: () => navigation.goBack(),
+      },
+    );
+  }
 
   const canSubmit = !isSubmitting;
 
@@ -82,51 +75,49 @@ export function CreateScreen(): React.JSX.Element {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.hint}>
-          Adapta los campos de este formulario a tu dominio asignado.
+          Registra un nuevo proyecto de obra. Todos los campos marcados con * son obligatorios.
         </Text>
 
-        {/* TODO: reemplaza los FormField con los campos de tu dominio */}
-
+        {/* Nombre del proyecto */}
         <FormField
           control={control}
-          name="title"
-          label="Nombre *"
-          placeholder="Nombre del ítem…"
+          name="name"
+          label="Nombre del proyecto *"
+          placeholder="Ej: Residencial Los Pinos"
           returnKeyType="next"
-          errorMessage={errors.title?.message}
+          errorMessage={errors.name?.message}
         />
 
+        {/* Ubicación de la obra */}
         <FormField
           control={control}
-          name="body"
-          label="Descripción"
-          placeholder="Descripción opcional…"
-          multiline
-          numberOfLines={4}
-          textAlignVertical="top"
-          errorMessage={errors.body?.message}
+          name="location"
+          label="Ubicación *"
+          placeholder="Ej: Carrera 45 #12-34, Medellín"
+          returnKeyType="next"
+          errorMessage={errors.location?.message}
         />
 
-        {/* TODO: agrega campos adicionales de tu dominio aquí */}
-        {/* Ejemplo para Farmacia:
+        {/* Presupuesto de la obra */}
         <FormField
           control={control}
-          name="price"
-          label="Precio *"
-          placeholder="0.00"
+          name="budget"
+          label="Presupuesto (COP) *"
+          placeholder="0"
           keyboardType="numeric"
-          errorMessage={errors.price?.message}
-        /> */}
+          returnKeyType="done"
+          errorMessage={errors.budget?.message}
+        />
 
         <View style={styles.actions}>
           <Pressable
             style={[styles.button, !canSubmit && styles.buttonDisabled]}
-            // onPress={handleSubmit(onSubmit)}   ← descomentar al implementar
+            onPress={handleSubmit(onSubmit)}
             disabled={!canSubmit}
           >
             {isSubmitting
               ? <ActivityIndicator size="small" color={COLORS.background} />
-              : <Text style={styles.buttonText}>Crear ítem</Text>
+              : <Text style={styles.buttonText}>Crear proyecto</Text>
             }
           </Pressable>
 

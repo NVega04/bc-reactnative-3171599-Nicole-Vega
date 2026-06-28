@@ -1,7 +1,8 @@
 // src/screens/EditScreen.tsx
-// Formulario para editar un ítem existente.
-// Carga los datos actuales del servidor y rellena el formulario con defaultValues.
-// TODO: conectar useItemById + reset en useEffect + useUpdateItem mutation.
+// Formulario para editar un proyecto de construcción existente.
+// Carga los datos del servidor y rellena el formulario con defaultValues.
+// Usa el patrón reset() + useEffect para precargar los campos.
+// Dominio: Construimos SAS
 
 import React, { useEffect } from 'react';
 import {
@@ -15,26 +16,22 @@ import {
   View,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { RootStackParamList } from '../navigation/types';
 import { FormField } from '../components/FormField';
-
-// TODO: importar useForm y zodResolver
-// import { useForm } from 'react-hook-form';
-// import { zodResolver } from '@hookform/resolvers/zod';
-// import { itemSchema, type ItemFormData } from '../schemas/itemSchema';
-
-// TODO: importar los hooks de datos
-// import { useItemById, useUpdateItem } from '../hooks/useItems';
+import { projectSchema, type ProjectFormData } from '../schemas/projectSchema';
+import { useProjectById, useUpdateProject } from '../hooks/useProjects';
 
 type EditNavProp = NativeStackNavigationProp<RootStackParamList, 'Edit'>;
 type EditRouteProp = RouteProp<RootStackParamList, 'Edit'>;
 
 // ──────────────────────────────────────────────
-// PANTALLA
+// PANTALLA — editar proyecto de obra
 // ──────────────────────────────────────────────
 
 export function EditScreen(): React.JSX.Element {
@@ -42,72 +39,52 @@ export function EditScreen(): React.JSX.Element {
   const route = useRoute<EditRouteProp>();
   const { id } = route.params;
 
-  // TODO: obtener el ítem actual del servidor
-  // ─────────────────────────────────────────────
-  // const { data: item, isLoading } = useItemById(id);
+  // Obtener el proyecto actual desde el servidor
+  const { data: project, isLoading } = useProjectById(id);
 
-  // Placeholder hasta que implementes el TODO
-  const isLoading = false;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const item: any = undefined;
+  // Configurar useForm con validación Zod
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting, isDirty },
+  } = useForm<ProjectFormData>({
+    resolver: zodResolver(projectSchema),
+    defaultValues: { name: '', location: '', budget: 0 },
+  });
 
-  // TODO: inicializar useForm con zodResolver
-  // ─────────────────────────────────────────────
-  // const {
-  //   control,
-  //   handleSubmit,
-  //   reset,
-  //   formState: { errors, isSubmitting, isDirty },
-  // } = useForm<ItemFormData>({
-  //   resolver: zodResolver(itemSchema),
-  //   defaultValues: { title: '', body: '' },
-  // });
-
-  // Placeholders
-  const isSubmitting = false;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const errors: any = {};
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const control: any = undefined;
-  const isDirty = true;
-
-  // TODO: cuando el ítem se carga del servidor, rellenar el formulario.
-  // ─────────────────────────────────────────────
-  // Patrón clave de esta semana: reset() + useEffect
-  //
-  // useEffect(() => {
-  //   if (item) {
-  //     reset({
-  //       title: item.title,
-  //       body: item.body ?? '',
-  //       // TODO: agrega los campos de tu dominio aquí
-  //     });
-  //   }
-  // }, [item, reset]);
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Cuando el proyecto se carga del servidor, rellenar el formulario
   useEffect(() => {
-    // Remove this useEffect once you implement the real one above.
-  }, [item]);
+    if (project) {
+      reset({
+        name: project.name,
+        location: project.location,
+        budget: project.budget,
+      });
+    }
+  }, [project, reset]);
 
-  // TODO: inicializar la mutation de actualización
-  // const { mutate: updateItem, isPending } = useUpdateItem();
-  const isPending = false;
+  // Mutación para actualizar un proyecto existente
+  const { mutate: updateProject, isPending } = useUpdateProject();
 
-  // TODO: implementar la función onSubmit
-  // ─────────────────────────────────────────────
-  // function onSubmit(data: ItemFormData): void {
-  //   updateItem(
-  //     { id, title: data.title, body: data.body ?? '', userId: 1 },
-  //     {
-  //       onSuccess: () => navigation.goBack(),
-  //     },
-  //   );
-  // }
+  // Maneja el envío del formulario: actualiza el proyecto y navega atrás
+  function onSubmit(data: ProjectFormData): void {
+    updateProject(
+      {
+        id: Number(id),
+        name: data.name,
+        location: data.location,
+        budget: data.budget,
+      },
+      {
+        onSuccess: () => navigation.goBack(),
+      },
+    );
+  }
 
   const canSubmit = !isSubmitting && !isPending && isDirty;
 
-  // Mientras carga los datos del servidor, mostrar indicador de carga
+  // Mientras carga los datos del servidor, mostrar indicador
   if (isLoading) {
     return (
       <View style={styles.centered}>
@@ -127,38 +104,45 @@ export function EditScreen(): React.JSX.Element {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.hint}>
-          Los campos se rellenan automáticamente con los datos actuales del ítem.
+          Los campos se rellenan automáticamente con los datos actuales del proyecto.
           Modifica lo que necesites y guarda.
         </Text>
 
-        {/* TODO: usa los mismos FormField que en CreateScreen */}
-
+        {/* Nombre del proyecto */}
         <FormField
           control={control}
-          name="title"
-          label="Nombre *"
-          placeholder="Nombre del ítem…"
+          name="name"
+          label="Nombre del proyecto *"
+          placeholder="Nombre del proyecto…"
           returnKeyType="next"
-          errorMessage={errors.title?.message}
+          errorMessage={errors.name?.message}
         />
 
+        {/* Ubicación de la obra */}
         <FormField
           control={control}
-          name="body"
-          label="Descripción"
-          placeholder="Descripción opcional…"
-          multiline
-          numberOfLines={4}
-          textAlignVertical="top"
-          errorMessage={errors.body?.message}
+          name="location"
+          label="Ubicación *"
+          placeholder="Ubicación de la obra…"
+          returnKeyType="next"
+          errorMessage={errors.location?.message}
         />
 
-        {/* TODO: agrega los campos adicionales de tu dominio */}
+        {/* Presupuesto de la obra */}
+        <FormField
+          control={control}
+          name="budget"
+          label="Presupuesto (COP) *"
+          placeholder="0"
+          keyboardType="numeric"
+          returnKeyType="done"
+          errorMessage={errors.budget?.message}
+        />
 
         <View style={styles.actions}>
           <Pressable
             style={[styles.button, !canSubmit && styles.buttonDisabled]}
-            // onPress={handleSubmit(onSubmit)}   ← descomentar al implementar
+            onPress={handleSubmit(onSubmit)}
             disabled={!canSubmit}
           >
             {isSubmitting || isPending

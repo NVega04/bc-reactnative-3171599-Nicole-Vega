@@ -1,4 +1,5 @@
 // src/services/api.ts — Instancia centralizada de Axios
+// API placeholder para el backend de Construimos SAS.
 
 import axios from 'axios';
 
@@ -8,7 +9,7 @@ export const apiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Interceptor global de errores
+// Interceptor global de errores — registra fallos de comunicación con el servidor
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {

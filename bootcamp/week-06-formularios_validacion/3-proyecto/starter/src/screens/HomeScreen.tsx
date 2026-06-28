@@ -1,6 +1,6 @@
 // src/screens/HomeScreen.tsx
-// Lista de ítems con pull-to-refresh y acceso a Create / Edit.
-// Esta pantalla ya está funcional — no requiere TODOs.
+// Lista de proyectos de construcción con pull-to-refresh y acceso a Create / Edit.
+// Dominio: Construimos SAS
 
 import React from 'react';
 import {
@@ -15,19 +15,19 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import { useItems } from '../hooks/useItems';
-import type { Item } from '../types';
+import { useProjects } from '../hooks/useProjects';
+import type { Project } from '../types';
 import type { RootStackParamList } from '../navigation/types';
 
 type HomeNavProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
 // ──────────────────────────────────────────────
-// PANTALLA
+// PANTALLA — lista de proyectos
 // ──────────────────────────────────────────────
 
 export function HomeScreen(): React.JSX.Element {
   const navigation = useNavigation<HomeNavProp>();
-  const { data, isLoading, isError, isFetching, refetch } = useItems();
+  const { data, isLoading, isError, isFetching, refetch } = useProjects();
 
   if (isLoading) {
     return (
@@ -40,7 +40,7 @@ export function HomeScreen(): React.JSX.Element {
   if (isError) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>No se pudo cargar la lista</Text>
+        <Text style={styles.errorText}>No se pudo cargar la lista de proyectos</Text>
         <Pressable style={styles.retryBtn} onPress={() => void refetch()}>
           <Text style={styles.retryText}>Reintentar</Text>
         </Pressable>
@@ -53,20 +53,20 @@ export function HomeScreen(): React.JSX.Element {
       style={styles.list}
       contentContainerStyle={styles.content}
       data={data ?? []}
-      keyExtractor={(item) => String(item.id)}
+      keyExtractor={(project) => String(project.id)}
       refreshing={isFetching && !isLoading}
       onRefresh={refetch}
-      ListEmptyComponent={<Text style={styles.empty}>No hay ítems aún</Text>}
+      ListEmptyComponent={<Text style={styles.empty}>No hay proyectos aún</Text>}
       ListHeaderComponent={
         data?.length
-          ? <Text style={styles.count}>{data.length} ítems</Text>
+          ? <Text style={styles.count}>{data.length} proyectos</Text>
           : null
       }
-      renderItem={({ item }) => (
-        <ItemRow
-          item={item}
+      renderItem={({ item: project }) => (
+        <ProjectRow
+          project={project}
           onPress={() =>
-            navigation.navigate('Edit', { id: item.id, name: item.title })
+            navigation.navigate('Edit', { id: project.id, projectName: project.name })
           }
         />
       )}
@@ -75,21 +75,24 @@ export function HomeScreen(): React.JSX.Element {
 }
 
 // ──────────────────────────────────────────────
-// SUB-COMPONENTE: fila de ítem
+// SUB-COMPONENTE: fila de proyecto
 // ──────────────────────────────────────────────
 
-interface ItemRowProps { item: Item; onPress: () => void }
+interface ProjectRowProps { project: Project; onPress: () => void }
 
-function ItemRow({ item, onPress }: ItemRowProps): React.JSX.Element {
+function ProjectRow({ project, onPress }: ProjectRowProps): React.JSX.Element {
+  const initial = project.name.charAt(0).toUpperCase();
+
   return (
     <Pressable style={styles.row} onPress={onPress}>
       <View style={styles.rowLeft}>
+        {/* Avatar con la inicial del nombre del proyecto */}
         <View style={styles.avatar}>
-          <Text style={styles.avatarLetter}>{item.title.charAt(0).toUpperCase()}</Text>
+          <Text style={styles.avatarLetter}>{initial}</Text>
         </View>
         <View style={styles.rowText}>
-          <Text style={styles.rowTitle} numberOfLines={1}>{item.title}</Text>
-          <Text style={styles.rowSub} numberOfLines={1}>{item.body}</Text>
+          <Text style={styles.rowTitle} numberOfLines={1}>{project.name}</Text>
+          <Text style={styles.rowSub} numberOfLines={1}>{project.location}</Text>
         </View>
       </View>
       <Text style={styles.chevron}>›</Text>
