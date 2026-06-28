@@ -1,47 +1,42 @@
 // src/types/index.ts
-// Define los tipos de datos del dominio.
-// Adapta la interfaz Item a tu dominio asignado.
+// Define los tipos de datos del dominio de construcción.
+// La interfaz Project representa un proyecto de obra civil.
 
 // ============================================
-// INTERFACE PRINCIPAL DEL DOMINIO
+// INTERFAZ PRINCIPAL DEL DOMINIO — Proyecto
 // ============================================
 
-export interface Item {
+export interface Project {
+  // Identificador único del proyecto
   id: string;
-  // Nombre del elemento (libro, medicamento, película, rutina, etc.)
+  // Nombre comercial del proyecto de construcción
   name: string;
-  // Descripción general del elemento
+  // Descripción general de la obra
   description: string;
 
-  // TODO: agregar propiedades específicas de tu dominio
-  // Ejemplos según dominio:
-
-  // Biblioteca:
-  // author: string;
-  // isbn: string;
-  // pages: number;
-  // genre: string;
-
-  // Farmacia:
-  // price: number;
-  // stock: number;
-  // dosage: string;
-  // requiresPrescription: boolean;
-
-  // Gimnasio:
-  // duration: number;   // en minutos
-  // difficulty: 'basic' | 'intermediate' | 'advanced';
-  // muscleGroups: string[];
-
-  // Restaurante:
-  // price: number;
-  // ingredients: string[];
-  // isVegetarian: boolean;
-  // category: string;
-
-  // Cine:
-  // director: string;
-  // year: number;
-  // genre: string;
-  // duration: number;
+  // Ubicación geográfica del proyecto
+  location: string;
+  // Presupuesto estimado en pesos colombianos (COP)
+  budget: number;
+  // Estado actual del proyecto
+  status: ProjectStatus;
+  // Fecha estimada de inicio de obra
+  startDate: string;
+  // Fecha estimada de entrega
+  endDate: string;
+  // Cliente o entidad contratante
+  client: string;
+  // Categoría del proyecto (vivienda, comercial, infraestructura, etc.)
+  category: string;
 }
+
+// ============================================
+// TIPOS AUXILIARES
+// ============================================
+
+// Estados posibles de un proyecto de construcción
+export type ProjectStatus =
+  | 'planning'     // En planeación
+  | 'in_progress'  // En ejecución
+  | 'completed'    // Finalizado
+  | 'on_hold';     // Suspendido

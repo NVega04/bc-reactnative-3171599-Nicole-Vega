@@ -1,7 +1,7 @@
 // ============================================
-// THEME — Semana 03
-// Constantes de estilo globales.
-// Úsalas en todos los StyleSheet del proyecto.
+// TEMA — Construimos SAS
+// Constantes de estilo globales para la app de gestión de proyectos.
+// Usa estas constantes en todos los StyleSheet del proyecto.
 // ============================================
 
 export const COLORS = {
@@ -19,10 +19,9 @@ export const COLORS = {
   textSecondary: '#8b949e',
   textMuted: '#6e7681',
 
-  // Acento — puedes cambiar este color según tu dominio
-  // Ejemplos: '#3fb950' (verde), '#f0883e' (naranja), '#a5d6ff' (azul claro)
-  accent: '#61DAFB',
-  accentDim: '#61DAFB33',
+  // Acento — ámbar, color asociado a construcción y seguridad industrial
+  accent: '#F59E0B',
+  accentDim: '#F59E0B33',
 
   // Semánticos
   success: '#3fb950',
