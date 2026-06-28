@@ -1,6 +1,6 @@
 // src/screens/HomeScreen.tsx
-// Pantalla principal: lista de ítems con navegación al detalle.
-// El estudiante debe adaptar el diseño y los campos a su dominio.
+// Pantalla principal de Construimos SAS: catálogo de materiales de construcción.
+// Muestra la lista de materiales disponibles con navegación al detalle.
 
 import React from 'react';
 import {
@@ -14,9 +14,9 @@ import {
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 
-import { ITEMS } from '../data/mockData';
+import { MATERIALS } from '../data/mockData';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
+import type { Material } from '../types';
 import type { HomeStackParamList } from '../navigation/types';
 
 type HomeScreenNavProp = NativeStackNavigationProp<HomeStackParamList, 'HomeList'>;
@@ -24,35 +24,44 @@ type HomeScreenNavProp = NativeStackNavigationProp<HomeStackParamList, 'HomeList
 // ============================================================
 // SUB-COMPONENTE: ItemCard
 // ============================================================
-// TODO: adaptar la tarjeta a las propiedades específicas de tu dominio.
-//   Mostrar, por ejemplo, price (Farmacia), author (Biblioteca), etc.
+// Tarjeta que muestra la información resumida de un material de construcción:
+// nombre, categoría, precio y unidad de medida.
 
 interface ItemCardProps {
-  item: Item;
+  material: Material;
   onPress: () => void;
 }
 
-function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
+function ItemCard({ material, onPress }: ItemCardProps): React.JSX.Element {
+  // Formatea el precio a pesos colombianos
+  const formattedPrice = new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    minimumFractionDigits: 0,
+  }).format(material.price);
+
   return (
     <Pressable
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
       onPress={onPress}
-      testID={`item-card-${item.id}`}
+      testID={`item-card-${material.id}`}
     >
-      {/* Placeholder del thumbnail */}
+      {/* Thumbnail con la primera letra del material */}
       <View style={styles.thumbnail}>
-        {/* TODO: reemplazar con imagen real usando expo-image o Image */}
-        <Text style={styles.thumbnailText}>{item.name.charAt(0)}</Text>
+        <Text style={styles.thumbnailText}>{material.name.charAt(0)}</Text>
       </View>
 
       <View style={styles.cardContent}>
         <Text style={styles.cardTitle} numberOfLines={1}>
-          {item.name}
+          {material.name}
         </Text>
-        <Text style={styles.cardDescription} numberOfLines={2}>
-          {item.description}
+        <Text style={styles.cardCategory} numberOfLines={1}>
+          {material.category}
         </Text>
-        {/* TODO: agregar campos específicos de tu dominio aquí */}
+        <View style={styles.cardMeta}>
+          <Text style={styles.cardPrice}>{formattedPrice}</Text>
+          <Text style={styles.cardUnit}> / {material.unit}</Text>
+        </View>
       </View>
 
       <Text style={styles.chevron}>›</Text>
@@ -61,21 +70,24 @@ function ItemCard({ item, onPress }: ItemCardProps): React.JSX.Element {
 }
 
 // ============================================================
-// PANTALLA: HomeScreen
+// PANTALLA: HomeScreen — Catálogo de Construimos SAS
 // ============================================================
 
 export function HomeScreen(): React.JSX.Element {
   const navigation = useNavigation<HomeScreenNavProp>();
+  const materials = MATERIALS;
 
-  // TODO: leer los ítems desde un Zustand store (opcional bonus)
-  // o desde la API real de tu dominio (semana 5 — TanStack Query)
-  const items = ITEMS;
-
-  const renderItem: ListRenderItem<Item> = ({ item }) => (
+  const renderItem: ListRenderItem<Material> = ({ item }) => (
     <ItemCard
-      item={item}
+      material={item}
       onPress={() =>
-        navigation.navigate('HomeDetail', { id: item.id, name: item.name })
+        navigation.navigate('HomeDetail', {
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          category: item.category,
+          unit: item.unit,
+        })
       }
     />
   );
@@ -83,19 +95,19 @@ export function HomeScreen(): React.JSX.Element {
   return (
     <View style={styles.container}>
       <FlatList
-        data={items}
-        keyExtractor={(item) => item.id}
+        data={materials}
+        keyExtractor={(material) => material.id}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
-        // TODO: agregar un header con estadísticas (total de ítems, etc.)
+        // Encabezado del catálogo: total de materiales disponibles
         ListHeaderComponent={
           <Text style={styles.sectionLabel}>
-            {items.length} ítem{items.length !== 1 ? 's' : ''}
+            {materials.length} material{materials.length !== 1 ? 'es' : ''} disponibles
           </Text>
         }
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No hay ítems disponibles.</Text>
+          <Text style={styles.emptyText}>No hay materiales disponibles en el catálogo.</Text>
         }
       />
     </View>
@@ -157,7 +169,22 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.body,
     fontWeight: '600',
   },
-  cardDescription: {
+  cardCategory: {
+    ...TYPOGRAPHY.label,
+    color: COLORS.accent,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  cardMeta: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  cardPrice: {
+    ...TYPOGRAPHY.body,
+    fontWeight: '600',
+    color: COLORS.success,
+  },
+  cardUnit: {
     ...TYPOGRAPHY.caption,
   },
   chevron: {

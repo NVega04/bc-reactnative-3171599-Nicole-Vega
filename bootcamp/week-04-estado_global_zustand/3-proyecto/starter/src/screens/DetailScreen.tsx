@@ -1,97 +1,114 @@
 // src/screens/DetailScreen.tsx
-// Pantalla de detalle: muestra la información completa de un ítem
-// y permite guardarlo / quitarlo usando el store de Zustand.
-// Esta pantalla demuestra cómo acceder al store desde cualquier screen.
+// Pantalla de detalle de Construimos SAS: información completa de un material
+// y botón para agregarlo o quitarlo del pedido usando el store Zustand.
+// Demuestra el estado compartido entre pestañas sin prop drilling.
 
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 
+import { MATERIALS } from '../data/mockData';
+import { useOrderStore } from '../stores/savedStore';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
 import type { HomeStackParamList } from '../navigation/types';
-
-// TODO: importar el store y el tipo Item
-// import { useSavedStore } from '../stores/savedStore';
-// import type { Item } from '../types';
-// import { ITEMS } from '../data/mockData';
 
 type DetailRouteProp = RouteProp<HomeStackParamList, 'HomeDetail'>;
 
 // ============================================================
-// PANTALLA: DetailScreen
+// PANTALLA: DetailScreen — Detalle del Material
 // ============================================================
 
 export function DetailScreen(): React.JSX.Element {
   const route = useRoute<DetailRouteProp>();
-  const { id, name } = route.params;
+  const { id, name, price, category, unit } = route.params;
 
-  // TODO: buscar el ítem completo en ITEMS usando el id de params
-  // const item: Item | undefined = ITEMS.find((i) => i.id === id);
+  // Buscar el material completo en el catálogo para obtener su descripción y stock
+  const material = MATERIALS.find((m) => m.id === id);
 
   // ──────────────────────────────────────────────────────────
-  // TODO: obtener los selectores del savedStore
+  // Selectores del store de pedido (individuales para evitar re-renders)
   // ──────────────────────────────────────────────────────────
-  // Usar selectores individuales para evitar re-renders innecesarios:
-  //
-  // const isItemSaved = useSavedStore((state) => state.isItemSaved);
-  // const addItem    = useSavedStore((state) => state.addItem);
-  // const removeItem = useSavedStore((state) => state.removeItem);
-  //
-  // Luego calcular si el ítem actual está guardado:
-  // const isSaved = isItemSaved(id);
+  const isMaterialInOrder = useOrderStore((state) => state.isMaterialInOrder);
+  const addToOrder = useOrderStore((state) => state.addToOrder);
+  const removeFromOrder = useOrderStore((state) => state.removeFromOrder);
 
-  // Placeholder hasta que el store esté implementado
-  const isSaved = false;
+  const isInOrder = isMaterialInOrder(id);
 
-  // TODO: implementar handleToggleSave
-  // Si el ítem está guardado → removeItem(id)
-  // Si no está guardado → addItem(item)  [necesitas el objeto Item completo]
-  const handleToggleSave = (): void => {
-    // TODO: implementar
-    // if (isSaved) {
-    //   removeItem(id);
-    // } else if (item) {
-    //   addItem(item);
-    // }
+  // Formatea el precio a pesos colombianos
+  const formattedPrice = new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    minimumFractionDigits: 0,
+  }).format(price);
+
+  // Alternar: agrega al pedido si no está, o lo remueve si ya está
+  const handleToggleOrder = (): void => {
+    if (!material) return;
+    if (isInOrder) {
+      removeFromOrder(id);
+    } else {
+      addToOrder(material);
+    }
   };
 
   return (
     <View style={styles.container}>
-      {/* Icono / thumbnail del ítem */}
+      {/* Ícono del material */}
       <View style={styles.hero}>
         <Text style={styles.heroLetter}>{name.charAt(0)}</Text>
       </View>
 
-      {/* Información principal */}
+      {/* Información detallada del material */}
       <View style={styles.info}>
         <Text style={styles.title}>{name}</Text>
-        <Text style={styles.id}>ID: {id}</Text>
 
-        {/* TODO: mostrar la descripción del ítem (item.description) */}
-        {/* TODO: mostrar campos específicos de tu dominio */}
-        <Text style={styles.description}>
-          Adapta esta pantalla a tu dominio: muestra los detalles
-          relevantes de tu ítem aquí.
-        </Text>
+        {/* Etiqueta de categoría */}
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{category}</Text>
+        </View>
+
+        {/* Descripción del material */}
+        {material?.description ? (
+          <Text style={styles.description}>{material.description}</Text>
+        ) : null}
+
+        {/* Ficha técnica con campos del dominio de construcción */}
+        <View style={styles.specs}>
+          <View style={styles.specRow}>
+            <Text style={styles.specLabel}>Precio</Text>
+            <Text style={styles.specValue}>{formattedPrice}</Text>
+          </View>
+          <View style={styles.separator} />
+          <View style={styles.specRow}>
+            <Text style={styles.specLabel}>Unidad</Text>
+            <Text style={styles.specValue}>{unit}</Text>
+          </View>
+          <View style={styles.separator} />
+          <View style={styles.specRow}>
+            <Text style={styles.specLabel}>Stock disponible</Text>
+            <Text style={[styles.specValue, material?.stock === 0 && styles.specValueOut]}>
+              {material?.stock ?? '—'}
+            </Text>
+          </View>
+        </View>
       </View>
 
       {/* ──────────────────────────────────────────────────── */}
-      {/* BOTÓN GUARDAR / QUITAR — conectado al store Zustand  */}
+      {/* BOTÓN AGREGAR / QUITAR DEL PEDIDO — conectado al store */}
       {/* ──────────────────────────────────────────────────── */}
-      {/* Este botón demuestra el estado compartido entre pantallas:
-          al guardar aquí, el badge del Tab "Guardados" se actualiza
-          automáticamente sin necesidad de pasar props ni callbacks. */}
+      {/* El badge del tab "Pedido" se actualiza automáticamente
+          al modificar el store, sin necesidad de props ni callbacks. */}
       <Pressable
         style={({ pressed }) => [
-          styles.saveButton,
-          isSaved && styles.saveButtonActive,
-          pressed && styles.saveButtonPressed,
+          styles.orderButton,
+          isInOrder && styles.orderButtonActive,
+          pressed && styles.orderButtonPressed,
         ]}
-        onPress={handleToggleSave}
+        onPress={handleToggleOrder}
         testID="save-button"
       >
-        <Text style={[styles.saveButtonText, isSaved && styles.saveButtonTextActive]}>
-          {isSaved ? '★  Guardado' : '☆  Guardar'}
+        <Text style={[styles.orderButtonText, isInOrder && styles.orderButtonTextActive]}>
+          {isInOrder ? '✓  En pedido' : '+  Agregar al pedido'}
         </Text>
       </Pressable>
     </View>
@@ -131,10 +148,20 @@ const styles = StyleSheet.create({
   title: {
     ...TYPOGRAPHY.h2,
   },
-  id: {
+  badge: {
+    alignSelf: 'flex-start',
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.accent,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+  },
+  badgeText: {
     ...TYPOGRAPHY.label,
+    color: COLORS.accent,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: 0.5,
   },
   description: {
     ...TYPOGRAPHY.body,
@@ -142,28 +169,58 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     marginTop: SPACING.sm,
   },
-  saveButton: {
+  specs: {
     backgroundColor: COLORS.card,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.border,
+    padding: SPACING.md,
+    marginTop: SPACING.sm,
+    gap: SPACING.sm,
+  },
+  specRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  specLabel: {
+    ...TYPOGRAPHY.caption,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  specValue: {
+    ...TYPOGRAPHY.body,
+    fontWeight: '600',
+  },
+  specValueOut: {
+    color: COLORS.error,
+  },
+  separator: {
+    height: 1,
+    backgroundColor: COLORS.border,
+  },
+  orderButton: {
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.accent,
     paddingVertical: SPACING.md,
     alignItems: 'center',
     marginTop: 'auto',
   },
-  saveButtonActive: {
+  orderButtonActive: {
     backgroundColor: COLORS.accent,
     borderColor: COLORS.accent,
   },
-  saveButtonPressed: {
+  orderButtonPressed: {
     opacity: 0.7,
   },
-  saveButtonText: {
+  orderButtonText: {
     ...TYPOGRAPHY.body,
     fontWeight: '600',
-    color: COLORS.textPrimary,
+    color: COLORS.accent,
   },
-  saveButtonTextActive: {
+  orderButtonTextActive: {
     color: COLORS.background,
   },
 });

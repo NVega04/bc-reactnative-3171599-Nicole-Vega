@@ -1,5 +1,5 @@
 // src/navigation/types.ts
-// Tipos de parámetros para los navigators del proyecto.
+// Tipos de parámetros para los navigators de Construimos SAS.
 
 export type RootTabParamList = {
   Home: undefined;
@@ -8,11 +8,12 @@ export type RootTabParamList = {
 
 export type HomeStackParamList = {
   HomeList: undefined;
-  // TODO: agrega campos extra según tu dominio
-  // Ejemplo (Biblioteca):  author: string; isbn: string;
-  // Ejemplo (Cine):        director: string; year: number;
+  // Parámetros que recibe la pantalla de detalle de un material
   HomeDetail: {
     id: string;
     name: string;
+    price: number;
+    category: string;
+    unit: string;
   };
 };

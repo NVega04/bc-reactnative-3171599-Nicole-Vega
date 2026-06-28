@@ -1,7 +1,8 @@
 // src/screens/SavedScreen.tsx
-// Pantalla de guardados: muestra todos los ítems que el usuario guardó.
-// Lee el estado directamente desde el savedStore (sin props).
-// Demuestra que el mismo store Zustand mantiene consistencia entre tabs.
+// Pantalla de pedido de Construimos SAS: muestra los materiales
+// que el usuario ha agregado al pedido desde el catálogo.
+// Lee el estado directamente desde useOrderStore (sin props).
+// Demuestra consistencia del store Zustand entre pestañas.
 
 import React from 'react';
 import {
@@ -13,41 +14,50 @@ import {
   type ListRenderItem,
 } from 'react-native';
 
+import { useOrderStore } from '../stores/savedStore';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
-
-// TODO: importar el store
-// import { useSavedStore } from '../stores/savedStore';
+import type { Material } from '../types';
 
 // ============================================================
-// SUB-COMPONENTE: SavedItem
+// SUB-COMPONENTE: OrderItem
 // ============================================================
+// Tarjeta que muestra un material dentro del pedido
+// con su precio, categoría y opción para removerlo.
 
-interface SavedItemProps {
-  item: Item;
+interface OrderItemProps {
+  material: Material;
   onRemove: () => void;
 }
 
-function SavedItem({ item, onRemove }: SavedItemProps): React.JSX.Element {
+function OrderItem({ material, onRemove }: OrderItemProps): React.JSX.Element {
+  const formattedPrice = new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    minimumFractionDigits: 0,
+  }).format(material.price);
+
   return (
     <View style={styles.card}>
       <View style={styles.thumbnail}>
-        <Text style={styles.thumbnailText}>{item.name.charAt(0)}</Text>
+        <Text style={styles.thumbnailText}>{material.name.charAt(0)}</Text>
       </View>
 
       <View style={styles.cardContent}>
         <Text style={styles.cardTitle} numberOfLines={1}>
-          {item.name}
+          {material.name}
         </Text>
-        <Text style={styles.cardDescription} numberOfLines={1}>
-          {item.description}
+        <Text style={styles.cardCategory} numberOfLines={1}>
+          {material.category}
+        </Text>
+        <Text style={styles.cardPrice}>
+          {formattedPrice} / {material.unit}
         </Text>
       </View>
 
       <Pressable
         style={({ pressed }) => [styles.removeButton, pressed && { opacity: 0.6 }]}
         onPress={onRemove}
-        accessibilityLabel={`Quitar ${item.name} de guardados`}
+        accessibilityLabel={`Quitar ${material.name} del pedido`}
       >
         <Text style={styles.removeButtonText}>✕</Text>
       </Pressable>
@@ -56,51 +66,64 @@ function SavedItem({ item, onRemove }: SavedItemProps): React.JSX.Element {
 }
 
 // ============================================================
-// PANTALLA: SavedScreen
+// PANTALLA: SavedScreen — Pedido de Materiales
 // ============================================================
 
 export function SavedScreen(): React.JSX.Element {
-  // TODO: conectar con el savedStore
-  // const items     = useSavedStore((state) => state.items);
-  // const removeItem = useSavedStore((state) => state.removeItem);
-  // const clearAll  = useSavedStore((state) => state.clearAll);
+  // Selectores individuales del store de pedido
+  const materials = useOrderStore((state) => state.materials);
+  const removeFromOrder = useOrderStore((state) => state.removeFromOrder);
+  const clearOrder = useOrderStore((state) => state.clearOrder);
 
-  // Placeholder hasta que el store esté implementado
-  const items: Item[] = [];
-  const removeItem = (_id: string): void => {};
-  const clearAll = (): void => {};
+  // Calcula el total del pedido en pesos colombianos
+  const totalOrder = materials.reduce((sum, m) => sum + m.price, 0);
+  const formattedTotal = new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    minimumFractionDigits: 0,
+  }).format(totalOrder);
 
-  const renderItem: ListRenderItem<Item> = ({ item }) => (
-    <SavedItem item={item} onRemove={() => removeItem(item.id)} />
+  const renderItem: ListRenderItem<Material> = ({ item }) => (
+    <OrderItem material={item} onRemove={() => removeFromOrder(item.id)} />
   );
 
   return (
     <View style={styles.container}>
       <FlatList
-        data={items}
-        keyExtractor={(item) => item.id}
+        data={materials}
+        keyExtractor={(material) => material.id}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={
-          items.length > 0 ? (
+          materials.length > 0 ? (
             <View style={styles.header}>
               <Text style={styles.sectionLabel}>
-                {items.length} guardado{items.length !== 1 ? 's' : ''}
+                {materials.length} material{materials.length !== 1 ? 'es' : ''} en pedido
               </Text>
-              {/* TODO: botón "Limpiar todo" usando clearAll del store */}
-              <Pressable onPress={clearAll} style={styles.clearButton}>
-                <Text style={styles.clearButtonText}>Limpiar todo</Text>
+              <Pressable onPress={clearOrder} style={styles.clearButton}>
+                <Text style={styles.clearButtonText}>Limpiar pedido</Text>
               </Pressable>
+            </View>
+          ) : null
+        }
+        ListFooterComponent={
+          materials.length > 0 ? (
+            <View style={styles.footer}>
+              <View style={styles.footerSeparator} />
+              <View style={styles.totalRow}>
+                <Text style={styles.totalLabel}>Total del pedido</Text>
+                <Text style={styles.totalValue}>{formattedTotal}</Text>
+              </View>
             </View>
           ) : null
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyIcon}>☆</Text>
-            <Text style={styles.emptyTitle}>Sin guardados aún</Text>
+            <Text style={styles.emptyIcon}>🏗️</Text>
+            <Text style={styles.emptyTitle}>Pedido vacío</Text>
             <Text style={styles.emptySubtitle}>
-              Ve a la lista principal y guarda tus ítems favoritos.
+              Explora el catálogo de materiales y agrega los que necesites para tu obra.
             </Text>
           </View>
         }
@@ -174,8 +197,16 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.body,
     fontWeight: '600',
   },
-  cardDescription: {
+  cardCategory: {
+    ...TYPOGRAPHY.label,
+    color: COLORS.accent,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  cardPrice: {
     ...TYPOGRAPHY.caption,
+    fontWeight: '500',
+    color: COLORS.success,
   },
   removeButton: {
     width: 32,
@@ -189,6 +220,27 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.caption,
     color: COLORS.error,
     fontWeight: '600',
+  },
+  footer: {
+    marginTop: SPACING.lg,
+    gap: SPACING.md,
+  },
+  footerSeparator: {
+    height: 1,
+    backgroundColor: COLORS.border,
+  },
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  totalLabel: {
+    ...TYPOGRAPHY.body,
+    fontWeight: '600',
+  },
+  totalValue: {
+    ...TYPOGRAPHY.h3,
+    color: COLORS.success,
   },
   emptyContainer: {
     flex: 1,

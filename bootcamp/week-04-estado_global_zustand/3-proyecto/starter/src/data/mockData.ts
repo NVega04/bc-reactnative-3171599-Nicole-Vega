@@ -1,57 +1,83 @@
 // src/data/mockData.ts
-// Datos de ejemplo genéricos para el proyecto.
-// El estudiante debe reemplazar estos datos con los de su dominio asignado.
+// Datos de ejemplo para Construimos SAS — catálogo de materiales de construcción.
+// Representa los productos disponibles en el inventario de la constructora.
 
-import type { Item } from '../types';
+import type { Material } from '../types';
 
 // ============================================================
-// LISTA DE ÍTEMS
+// CATÁLOGO DE MATERIALES DE CONSTRUCCIÓN
 // ============================================================
-// TODO: reemplaza estos ítems con los de tu dominio asignado.
-//   Biblioteca  → libros con author, year, genre
-//   Farmacia    → medicamentos con price, stock, prescription
-//   Gimnasio    → clases con instructor, schedule, capacity
-//   Restaurante → platillos con price, category, spiceLevel
-//   Cine        → películas con director, duration, genre
-export const ITEMS: Item[] = [
+export const MATERIALS: Material[] = [
   {
     id: '1',
-    name: 'Ítem Uno',
-    description: 'Descripción detallada del primer ítem. Adapta este campo a tu dominio.',
+    name: 'Cemento Portland Tipo I',
+    description: 'Cemento de uso general para estructuras de concreto, cimentaciones y obras civiles. Alta resistencia a la compresión.',
+    price: 32000,
+    category: 'Aglomerantes',
+    unit: 'kg',
+    stock: 150,
   },
   {
     id: '2',
-    name: 'Ítem Dos',
-    description: 'Descripción detallada del segundo ítem. Adapta este campo a tu dominio.',
+    name: 'Varilla Corrugada 1/2"',
+    description: 'Acero de refuerzo grado 60. Ideal para columnas, vigas y losas de concreto armado. Cumple norma NTC 2289.',
+    price: 45000,
+    category: 'Aceros',
+    unit: 'unidad',
+    stock: 80,
   },
   {
     id: '3',
-    name: 'Ítem Tres',
-    description: 'Descripción detallada del tercer ítem. Adapta este campo a tu dominio.',
+    name: 'Ladrillo Estructural N°4',
+    description: 'Ladrillo de arcilla cocida para mampostería estructural. Resistencia a la compresión de 15 MPa.',
+    price: 2800,
+    category: 'Mampostería',
+    unit: 'unidad',
+    stock: 2000,
   },
   {
     id: '4',
-    name: 'Ítem Cuatro',
-    description: 'Descripción detallada del cuarto ítem. Adapta este campo a tu dominio.',
+    name: 'Arena de Río Lavada',
+    description: 'Arena fina lavada, libre de impurezas orgánicas. Utilizada en mezclas de concreto, mortero de pega y pañetes.',
+    price: 180000,
+    category: 'Agregados',
+    unit: 'm³',
+    stock: 45,
   },
   {
     id: '5',
-    name: 'Ítem Cinco',
-    description: 'Descripción detallada del quinto ítem. Adapta este campo a tu dominio.',
+    name: 'Pintura Acrílica Tipo 1',
+    description: 'Pintura acrílica base agua para exteriores e interiores. Excelente cubrimiento, resistente a la intemperie. Color blanco.',
+    price: 95000,
+    category: 'Acabados',
+    unit: 'litro',
+    stock: 100,
   },
   {
     id: '6',
-    name: 'Ítem Seis',
-    description: 'Descripción detallada del sexto ítem. Adapta este campo a tu dominio.',
+    name: 'Tubería PVC Sanitaria 4"',
+    description: 'Tubo de PVC para sistemas de drenaje sanitario. Unión por cementado solvente. Cumple norma NTC 1087.',
+    price: 65000,
+    category: 'Hidrosanitarios',
+    unit: 'unidad',
+    stock: 60,
   },
   {
     id: '7',
-    name: 'Ítem Siete',
-    description: 'Descripción detallada del séptimo ítem. Adapta este campo a tu dominio.',
+    name: 'Martillo de Demolición 5 kg',
+    description: 'Herramienta manual para demolición ligera y apertura de ranuras. Mango de fibra de vidrio antideslizante.',
+    price: 78000,
+    category: 'Herramientas',
+    unit: 'unidad',
+    stock: 25,
   },
   {
     id: '8',
-    name: 'Ítem Ocho',
-    description: 'Descripción detallada del octavo ítem. Adapta este campo a tu dominio.',
+    name: 'Impermeabilizante Asfáltico',
+    description: 'Emulsión asfáltica para impermeabilización de cubiertas, muros de contención y cimentaciones. Aplicación en frío.',
+    price: 135000,
+    category: 'Impermeabilizantes',
+    unit: 'litro',
+    stock: 40,
   },
 ];

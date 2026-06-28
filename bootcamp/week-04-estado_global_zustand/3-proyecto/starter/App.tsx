@@ -1,5 +1,5 @@
-// App.tsx — Semana 04: Estado Global con Zustand
-// NavigationContainer raíz. No necesita cambios.
+// App.tsx — Construimos SAS: Estado Global con Zustand
+// NavigationContainer raíz que envuelve el Tab + Stack Navigator.
 
 import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
