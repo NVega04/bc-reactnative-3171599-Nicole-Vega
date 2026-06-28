@@ -1,6 +1,7 @@
 // src/screens/HomeScreen.tsx
-// Pantalla de lista — muestra todos los elementos del dominio.
-// Al presionar un ítem navega al DetailScreen pasando los params.
+// Pantalla de lista de proyectos de Construimos SAS.
+// Muestra todos los proyectos del portafolio usando un FlatList.
+// Al presionar un proyecto navega al DetailScreen pasando los datos completos.
 
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
@@ -12,9 +13,9 @@ import {
   View,
 } from 'react-native';
 
-import { ITEMS } from '../data/mockData';
+import { PROJECTS } from '../data/mockData';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
+import type { Project } from '../types';
 import type { HomeStackParamList } from '../navigation/types';
 
 // Tipo del navigation hook para este Stack
@@ -23,63 +24,124 @@ type HomeScreenNavigationProp = NativeStackNavigationProp<
   'HomeList'
 >;
 
+/**
+ * Etiqueta visual que muestra el estado actual del proyecto.
+ * El color varía según si está en planeación, ejecución, finalizado o suspendido.
+ */
+function StatusBadge({ status }: { status: string }): React.JSX.Element {
+  const statusConfig: Record<string, { label: string; color: string }> = {
+    planning: { label: 'Planeación', color: COLORS.info },
+    in_progress: { label: 'En ejecución', color: COLORS.warning },
+    completed: { label: 'Finalizado', color: COLORS.success },
+    on_hold: { label: 'Suspendido', color: COLORS.error },
+  };
+
+  const config = statusConfig[status] ?? statusConfig.planning;
+
+  return (
+    <View style={[styles.statusBadge, { backgroundColor: config.color + '22' }]}>
+      <Text style={[styles.statusText, { color: config.color }]}>
+        {config.label}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * Formatea un valor numérico a pesos colombianos legibles.
+ * Ejemplo: 18_500_000_000 → "$18.500 millones"
+ */
+function formatBudget(amount: number): string {
+  const billions = amount / 1_000_000_000;
+  return `$${billions.toFixed(billions % 1 === 0 ? 0 : 1)} mil millones`;
+}
+
 export function HomeScreen(): React.JSX.Element {
   const navigation = useNavigation<HomeScreenNavigationProp>();
 
   /**
-   * Navega al DetailScreen pasando los datos del ítem seleccionado.
-   * TODO: agrega los campos extra de tu dominio a los params
-   * Ejemplo: navigation.navigate('HomeDetail', { id, name, author, isbn })
+   * Navega al DetailScreen pasando todos los datos del proyecto seleccionado.
+   * Se envían como params del Stack para que el detalle los muestre sin necesidad
+   * de buscarlos nuevamente en los datos de prueba.
    */
-  function handleItemPress(item: Item): void {
+  function handleProjectPress(project: Project): void {
     navigation.navigate('HomeDetail', {
-      id: item.id,
-      name: item.name,
-      // TODO: pasar campos adicionales de tu dominio
+      id: project.id,
+      name: project.name,
+      description: project.description,
+      location: project.location,
+      budget: project.budget,
+      status: project.status,
+      startDate: project.startDate,
+      endDate: project.endDate,
+      client: project.client,
+      category: project.category,
     });
   }
 
   /**
-   * Renderiza cada ítem de la lista.
-   * TODO: adaptar el diseño de la tarjeta a tu dominio.
-   * Puedes mostrar más información (precio, autor, género, etc.)
+   * Renderiza cada tarjeta de proyecto en el FlatList.
+   * Muestra nombre, categoría, ubicación, presupuesto y estado.
+   * La tarjeta reacciona al presionar con opacidad reducida.
    */
-  function renderItem({ item }: { item: Item }): React.JSX.Element {
+  function renderProject({ item }: { item: Project }): React.JSX.Element {
     return (
       <Pressable
         style={({ pressed }) => [
           styles.card,
           pressed && styles.cardPressed,
         ]}
-        onPress={() => handleItemPress(item)}
-        // testID permite encontrar el elemento en tests
+        onPress={() => handleProjectPress(item)}
         testID={`item-${item.id}`}
       >
-        <Text style={styles.itemName}>{item.name}</Text>
-        <Text style={styles.itemDescription} numberOfLines={2}>
-          {item.description}
-        </Text>
-        {/* TODO: agregar más información del ítem según tu dominio */}
-        {/* Ejemplo (Farmacia): <Text style={styles.price}>${item.price}</Text> */}
-        {/* Ejemplo (Biblioteca): <Text style={styles.author}>{item.author}</Text> */}
-        <Text style={styles.chevron}>{'›'}</Text>
+        {/* Cabecera de la tarjeta: nombre del proyecto y categoría */}
+        <View style={styles.cardHeader}>
+          <Text style={styles.projectName} numberOfLines={2}>
+            {item.name}
+          </Text>
+          <Text style={styles.categoryBadge}>{item.category}</Text>
+        </View>
+
+        {/* Cuerpo: ubicación y presupuesto */}
+        <View style={styles.cardBody}>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoIcon}>📍</Text>
+            <Text style={styles.infoText} numberOfLines={1}>
+              {item.location}
+            </Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoIcon}>💰</Text>
+            <Text style={styles.infoText}>{formatBudget(item.budget)}</Text>
+          </View>
+        </View>
+
+        {/* Pie: estado del proyecto y flecha de navegación */}
+        <View style={styles.cardFooter}>
+          <StatusBadge status={item.status} />
+          <Text style={styles.chevron}>{'›'}</Text>
+        </View>
       </Pressable>
     );
   }
 
   return (
     <View style={styles.container}>
-      {/* TODO: agregar un header o título descriptivo de tu dominio */}
-      {/* <Text style={styles.header}>Mi Biblioteca</Text> */}
       <FlatList
-        data={ITEMS}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
+        data={PROJECTS}
+        keyExtractor={(project) => project.id}
+        renderItem={renderProject}
         contentContainerStyle={styles.list}
-        // Separador visual entre ítems
+        // Separador visual entre tarjetas de proyectos
         ItemSeparatorComponent={() => <View style={styles.separator} />}
-        // TODO: agregar ListEmptyComponent para cuando no haya datos
-        // ListEmptyComponent={<Text style={styles.empty}>Sin elementos</Text>}
+        // Mensaje cuando no hay proyectos en el portafolio
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>
+              No hay proyectos registrados en el portafolio
+            </Text>
+          </View>
+        }
       />
     </View>
   );
@@ -104,25 +166,76 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     backgroundColor: COLORS.surfaceAlt,
   },
-  itemName: {
+  // Cabecera: nombre y categoría
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: SPACING.sm,
+    gap: SPACING.sm,
+  },
+  projectName: {
+    flex: 1,
     fontSize: TYPOGRAPHY.size.md,
     fontWeight: TYPOGRAPHY.weight.semibold,
     color: COLORS.textPrimary,
-    marginBottom: SPACING.xs,
   },
-  itemDescription: {
+  categoryBadge: {
+    fontSize: TYPOGRAPHY.size.xs,
+    fontWeight: TYPOGRAPHY.weight.medium,
+    color: COLORS.accent,
+    backgroundColor: COLORS.accentDim,
+    borderRadius: RADIUS.full,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 2,
+  },
+  // Cuerpo: ubicación y presupuesto
+  cardBody: {
+    marginBottom: SPACING.sm,
+    gap: SPACING.xs,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs,
+  },
+  infoIcon: {
+    fontSize: TYPOGRAPHY.size.sm,
+  },
+  infoText: {
+    flex: 1,
     fontSize: TYPOGRAPHY.size.sm,
     color: COLORS.textSecondary,
-    lineHeight: 18,
+  },
+  // Pie: estado y flecha
+  cardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  statusBadge: {
+    borderRadius: RADIUS.full,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 2,
+  },
+  statusText: {
+    fontSize: TYPOGRAPHY.size.xs,
+    fontWeight: TYPOGRAPHY.weight.medium,
   },
   chevron: {
-    position: 'absolute',
-    right: SPACING.base,
-    top: '50%',
     fontSize: TYPOGRAPHY.size.xl,
     color: COLORS.textMuted,
   },
+  // Separador y vacío
   separator: {
     height: SPACING.sm,
+  },
+  emptyContainer: {
+    paddingTop: SPACING.xxl,
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: TYPOGRAPHY.size.base,
+    color: COLORS.textMuted,
   },
 });

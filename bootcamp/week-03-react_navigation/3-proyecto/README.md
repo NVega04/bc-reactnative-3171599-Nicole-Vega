@@ -2,25 +2,21 @@
 
 ## 🎯 Objetivo
 
-Construir una app móvil con **navegación completa** usando React Navigation 7, aplicada a tu dominio asignado. La app debe tener Tab Navigator con al menos dos pestañas, Stack Navigator anidado dentro de la pestaña principal para ir de lista a detalle, y tipado correcto de parámetros.
+Construir una app móvil con **navegación completa** usando React Navigation 7, aplicada al dominio de **construcción de obra civil**. La app permite visualizar el portafolio de proyectos de Construimos SAS, navegar al detalle de cada obra y consultar los proyectos destacados.
 
 ---
 
-## 📋 Tu Dominio Asignado
+## 🏗️ Dominio: Construimos SAS
 
-**Dominio**: [El instructor te asignará tu dominio único al inicio del bootcamp]
+**Construimos SAS** es una empresa de construcción de obra civil que gestiona proyectos de edificaciones corporativas, centros comerciales, conjuntos residenciales, hospitales, bodegas industriales, parques urbanos, colegios e infraestructura vial.
 
-> 📌 Tu implementación debe ser coherente con tu dominio. No copies implementaciones de otros aprendices.
+### Pantallas del Dominio
 
-### 💡 Ejemplos de Adaptación por Dominio
-
-| Dominio | Pantalla Lista (Home) | Pantalla Detalle | Pestaña Favoritos |
-|---|---|---|---|
-| Biblioteca | Lista de libros | Detalle del libro (título, autor, ISBN) | Libros favoritos |
-| Farmacia | Catálogo de medicamentos | Ficha del medicamento (dosis, precio) | Medicamentos guardados |
-| Gimnasio | Lista de rutinas | Detalle de rutina (ejercicios, duración) | Rutinas en progreso |
-| Restaurante | Menú del restaurante | Detalle del platillo (ingredientes, precio) | Platillos favoritos |
-| Cine | Cartelera actual | Detalle de película (sinopsis, horarios) | Películas guardadas |
+| Pantalla | Descripción | Datos mostrados |
+|---|---|---|
+| **Proyectos** (Home) | Portafolio completo de obras activas y finalizadas | Nombre, categoría, ubicación, presupuesto, estado |
+| **Detalle** (Detail) | Ficha completa del proyecto seleccionado | Descripción, ubicación, presupuesto, cliente, fechas, categoría |
+| **Destacados** (Favorites) | Proyectos emblemáticos de la compañía | Nombre, presupuesto, ubicación, estado, categoría |
 
 ---
 
@@ -37,34 +33,34 @@ starter/
     │   ├── RootNavigator.tsx       ← Tab + Stack anidado
     │   └── types.ts                ← RootTabParamList, HomeStackParamList
     ├── screens/
-    │   ├── HomeScreen.tsx          ← lista de elementos (FlatList)
+    │   ├── HomeScreen.tsx          ← lista de proyectos (FlatList)
     │   ├── DetailScreen.tsx        ← detalle con params del Stack
-    │   └── FavoritesScreen.tsx     ← segunda pestaña
+    │   └── FavoritesScreen.tsx     ← proyectos destacados
     ├── data/
-    │   └── mockData.ts             ← datos de prueba (adaptar al dominio)
+    │   └── mockData.ts             ← datos de prueba (8 proyectos de construcción)
     ├── types/
-    │   └── index.ts                ← interface Item (adaptar al dominio)
+    │   └── index.ts                ← interface Project, ProjectStatus
     └── theme/
-        └── index.ts                ← COLORS, TYPOGRAPHY, SPACING
+        └── index.ts                ← COLORS, TYPOGRAPHY, SPACING (acento ámbar)
 ```
 
 ---
 
 ## ✅ Requisitos Funcionales
 
-1. **Tab Navigator** con dos pestañas: `Home` y `Favorites`
-2. **Stack anidado en Home**: navegar de lista (`HomeList`) a detalle (`HomeDetail`)
-3. **Params tipados**: pasar al menos `id` y `name` al navegar al detalle
-4. **Iconos en el Tab Bar** usando `@expo/vector-icons` (Ionicons)
+1. **Tab Navigator** con dos pestañas: `Proyectos` y `Destacados`
+2. **Stack anidado en Proyectos**: navegar de lista (`HomeList`) a detalle (`HomeDetail`)
+3. **Params tipados**: pasar `id`, `name`, `description`, `location`, `budget`, `status`, `startDate`, `endDate`, `client` y `category` al detalle
+4. **Iconos en el Tab Bar** usando `@expo/vector-icons` (Ionicons): `business` para Proyectos, `star` para Destacados
 5. **Tipado completo** con `RootTabParamList` y `HomeStackParamList` (sin `any`)
 
 ### Requisitos de Detalle
 
-- `HomeScreen` muestra una `FlatList` con elementos del dominio
-- `DetailScreen` lee los params de `useRoute` y los muestra en pantalla
-- `FavoritesScreen` muestra al menos 3 ítems "favoritos" (pueden ser estáticos)
-- `tabBarActiveTintColor` con el color `#61DAFB`
-- Títulos de pantalla descriptivos en el header
+- `HomeScreen` muestra una `FlatList` con los 8 proyectos del portafolio
+- `DetailScreen` lee todos los params de `useRoute` y los despliega en campos etiquetados
+- `FavoritesScreen` muestra 3 proyectos destacados con información resumida
+- `tabBarActiveTintColor` con el color `#F59E0B` (ámbar construcción)
+- Título de header dinámico: muestra el nombre del proyecto en el detalle
 
 ---
 
@@ -84,9 +80,9 @@ Seleccionar simulador iOS (`i`) o Android (`a`) en el menú de Expo CLI.
 
 1. App funcional en simulador iOS y/o Android con navegación Tab + Stack
 2. Código TypeScript sin errores, sin `any`, tipos de params correctos
-3. Datos y pantallas adaptados a tu dominio asignado
-4. Capturas de pantalla de las 3 pantallas (Home, Detail, Favorites)
-5. Este README actualizado con descripción breve de tu dominio e implementación
+3. Datos y pantallas adaptados al dominio de construcción (Construimos SAS)
+4. Capturas de pantalla de las 3 pantallas (Proyectos, Detalle, Destacados)
+5. Este README actualizado con descripción del dominio e implementación
 
 ---
 
