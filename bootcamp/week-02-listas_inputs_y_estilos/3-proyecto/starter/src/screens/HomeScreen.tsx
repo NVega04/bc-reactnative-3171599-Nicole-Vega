@@ -11,8 +11,8 @@ import {
   TouchableWithoutFeedback,
   ListRenderItem,
 } from 'react-native';
-import { Item } from '../types';
-import { ITEMS } from '../data/mockData';
+import { Project } from '../types';
+import { PROJECTS } from '../data/mockData';
 import { ItemCard } from '../components/ItemCard';
 import { COLORS, TYPOGRAPHY, SPACING } from '../theme';
 
@@ -23,7 +23,7 @@ export function HomeScreen(): React.JSX.Element {
   // Nombre de la variable: query | setter: setQuery
   // Tipo: string | Valor inicial: ''
   // ============================================
-  // TODO: const [query, setQuery] = ...
+  const [query, setQuery] = useState('');
 
   // ============================================
   // FILTRADO CON useMemo
@@ -35,7 +35,17 @@ export function HomeScreen(): React.JSX.Element {
   //
   // Dependencia del useMemo: [query]
   // ============================================
-  // TODO: const filteredItems = useMemo(() => { ... }, [query]);
+  const filteredProjects = useMemo(() => {
+    const searchText = query.trim().toLowerCase();
+    if (searchText === '') {
+      return PROJECTS;
+    }
+    return PROJECTS.filter(
+      (project) =>
+        project.name.toLowerCase().includes(searchText) ||
+        project.location.toLowerCase().includes(searchText),
+    );
+  }, [query]);
 
   // ============================================
   // EMPTY STATE
@@ -47,7 +57,17 @@ export function HomeScreen(): React.JSX.Element {
   //
   // Dependencia del useCallback: [query]
   // ============================================
-  // TODO: const renderEmpty = useCallback(() => ( ... ), [query]);
+  const renderEmpty = useCallback(
+    (): React.JSX.Element => (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyText}>Sin resultados para "{query}"</Text>
+        <Text style={styles.emptySubText}>
+          Intenta con otro nombre de proyecto o ciudad
+        </Text>
+      </View>
+    ),
+    [query],
+  );
 
   // ============================================
   // RENDER ITEM
@@ -58,7 +78,22 @@ export function HomeScreen(): React.JSX.Element {
   //
   // Sin dependencias externas → useCallback(() => ..., [])
   // ============================================
-  // TODO: const renderItem: ListRenderItem<Item> = useCallback(({ item }) => ( ... ), []);
+  const renderItem: ListRenderItem<Project> = useCallback(
+    ({ item }) => (
+      <ItemCard
+        item={item}
+        onPress={(_project: Project) => {
+          // Acción al presionar una tarjeta — se puede expandir luego
+        }}
+      />
+    ),
+    [],
+  );
+
+  const renderSeparator = useCallback(
+    () => <View style={styles.separator} />,
+    [],
+  );
 
   // ============================================
   // RENDER PRINCIPAL
@@ -94,14 +129,36 @@ export function HomeScreen(): React.JSX.Element {
   //   </KeyboardAvoidingView>
   // ============================================
   return (
-    <View style={styles.placeholder}>
-      <Text style={styles.placeholderText}>
-        HomeScreen — Implementa los TODOs
-      </Text>
-      <Text style={styles.placeholderSub}>
-        {ITEMS.length} items en mockData.ts
-      </Text>
-    </View>
+    <KeyboardAvoidingView
+      style={styles.kvContainer}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={styles.inner}>
+          <View style={styles.searchContainer}>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Buscar proyecto o ciudad..."
+              placeholderTextColor={COLORS.textMuted}
+              value={query}
+              onChangeText={setQuery}
+              keyboardType="default"
+              returnKeyType="search"
+              clearButtonMode="while-editing"
+            />
+          </View>
+          <FlatList
+            data={filteredProjects}
+            keyExtractor={(item) => item.id}
+            renderItem={renderItem}
+            ListEmptyComponent={renderEmpty}
+            ItemSeparatorComponent={renderSeparator}
+            contentContainerStyle={styles.listContent}
+            keyboardShouldPersistTaps="handled"
+          />
+        </View>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -154,26 +211,6 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   emptySubText: {
-    fontSize: TYPOGRAPHY.size.sm,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-  },
-  // Placeholder — eliminar cuando implementes la UI real
-  placeholder: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.background,
-    padding: SPACING.xxl,
-  },
-  placeholderText: {
-    fontSize: TYPOGRAPHY.size.md,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    textAlign: 'center',
-    marginBottom: SPACING.sm,
-  },
-  placeholderSub: {
     fontSize: TYPOGRAPHY.size.sm,
     color: COLORS.textSecondary,
     textAlign: 'center',

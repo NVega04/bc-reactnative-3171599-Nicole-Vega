@@ -3,19 +3,24 @@
 // Define aquí la interfaz de tu dominio
 // ============================================
 
-export interface Item {
+export type ProjectStatus = 'en_progreso' | 'completado' | 'pendiente' | 'cancelado';
+
+export interface Project {
   id: string;
-  /** Nombre o título principal del elemento */
+  /** Nombre del proyecto de construcción */
   name: string;
-  // TODO: Agregar campos específicos de tu dominio
-  // Ejemplos:
-  //   Biblioteca  → author: string; available: boolean;
-  //   Farmacia    → price: number; stock: number; category: string;
-  //   Gimnasio    → plan: 'básico' | 'premium'; expiresAt: string;
-  //   Restaurante → price: number; category: string; available: boolean;
-  //   Hotel       → roomType: string; pricePerNight: number; status: 'libre' | 'ocupado';
+  /** Ubicación / ciudad donde se ejecuta la obra */
+  location: string;
+  /** Estado actual del proyecto */
+  status: ProjectStatus;
+  /** Presupuesto en millones de pesos colombianos */
+  budget: number;
+  /** Porcentaje de avance de la obra (0-100) */
+  progress: number;
+  /** Ingeniero o responsable a cargo */
+  responsible: string;
 }
 
 // TODO: Si necesitas tipos auxiliares (enums, categorías, etc.), defínelos aquí
 // Ejemplo:
-// export type ItemCategory = 'categoria_a' | 'categoria_b' | 'categoria_c';
+// export type ConstructionType = 'edificacion' | 'obra_civil' | 'industrial' | 'remodelacion';
