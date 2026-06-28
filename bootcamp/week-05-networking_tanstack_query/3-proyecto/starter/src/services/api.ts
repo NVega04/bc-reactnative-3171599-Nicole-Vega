@@ -1,20 +1,19 @@
 // src/services/api.ts
-// Instancia Axios centralizada para el proyecto.
-// TODO: configurar la baseURL de tu API real.
+// Instancia Axios centralizada para Construimos SAS.
+// Consume JSONPlaceholder como API de práctica (proxy).
 
 import axios from 'axios';
 
 // ============================================================
 // BASE URL
 // ============================================================
-// TODO: reemplaza esta URL por la de tu API del dominio.
-// Opciones rápidas para practicar:
-//   - JSONPlaceholder: https://jsonplaceholder.typicode.com  (solo /posts, /users, etc.)
-//   - MockAPI: https://mockapi.io  (crea tu propio endpoint con los campos de tu dominio)
-//   - json-server: instala localmente y corre con `pnpm dlx json-server db.json`
+// JSONPlaceholder se usa como API de práctica.
+// El endpoint /posts sirve como proxy del recurso /projects
+// de nuestro dominio de construcción.
+//
+// Para producción, reemplazar por la URL real de la API:
+//   https://api.construimossas.com/v1
 
-// Expo expone variables de entorno con prefijo EXPO_PUBLIC_
-// ej. en .env.local: EXPO_PUBLIC_API_URL=https://tu-api.com
 const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ?? 'https://jsonplaceholder.typicode.com';
 
@@ -30,10 +29,13 @@ export const apiClient = axios.create({
 // ============================================================
 // INTERCEPTOR DE RESPUESTA — manejo global de errores
 // ============================================================
+// Registra errores de red en desarrollo para facilitar
+// la depuración de las llamadas a la API.
+
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    // log de red para debugging en desarrollo
+    // Log de red para debugging en desarrollo
     if (__DEV__) {
       console.error('[API Error]', error.response?.status, error.config?.url);
     }

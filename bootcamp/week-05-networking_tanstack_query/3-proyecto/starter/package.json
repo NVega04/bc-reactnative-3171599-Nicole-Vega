@@ -1,5 +1,5 @@
 {
-  "name": "week05-tanstack-query",
+  "name": "construimos-sas",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "scripts": {
@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@babel/core": "7.26.10",
+    "@types/node": "^26.0.1",
     "@types/react": "19.1.0",
     "typescript": "5.8.3"
   }

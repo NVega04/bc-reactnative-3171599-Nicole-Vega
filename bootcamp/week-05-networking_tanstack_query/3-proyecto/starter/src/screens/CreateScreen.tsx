@@ -1,6 +1,8 @@
 // src/screens/CreateScreen.tsx
-// Pantalla modal para crear un nuevo ítem.
-// El aprendiz debe conectar useMutation y manejar el retorno al listado.
+// Pantalla modal para registrar un nuevo proyecto de construcción.
+// Formulario con campos del dominio: nombre, ubicación, cliente,
+// presupuesto, estado, fecha de inicio y descripción.
+// Conecta con useCreateProject() vía useMutation.
 
 import React, { useState } from 'react';
 import {
@@ -18,12 +20,27 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
+import { useCreateProject } from '../hooks/useProjects';
+import type { ProjectStatus } from '../types';
 import type { RootStackParamList } from '../navigation/types';
 
-// TODO: importar el hook de creación
-// import { useCreateItem } from '../hooks/useItems';
-
 type CreateNavProp = NativeStackNavigationProp<RootStackParamList, 'Create'>;
+
+// ============================================================
+// OPCIONES DE ESTADO DEL PROYECTO
+// ============================================================
+
+interface StatusOption {
+  value: ProjectStatus;
+  label: string;
+}
+
+const STATUS_OPTIONS: StatusOption[] = [
+  { value: 'planning', label: 'Planeación' },
+  { value: 'in_progress', label: 'En ejecución' },
+  { value: 'completed', label: 'Finalizado' },
+  { value: 'on_hold', label: 'Suspendido' },
+];
 
 // ============================================================
 // PANTALLA: CreateScreen
@@ -32,33 +49,46 @@ type CreateNavProp = NativeStackNavigationProp<RootStackParamList, 'Create'>;
 export function CreateScreen(): React.JSX.Element {
   const navigation = useNavigation<CreateNavProp>();
 
-  // Campos del formulario — adapta al dominio asignado
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
+  // Hook de mutación para crear el proyecto
+  const { mutate: createProject, isPending } = useCreateProject();
 
-  // TODO: conectar useMutation para crear el ítem
-  // ─────────────────────────────────────────────
-  // const { mutate: createItem, isPending } = useCreateItem();
-  //
-  // Placeholder en tanto se completa el TODO:
-  const isPending = false;
+  // Campos del formulario de obra
+  const [name, setName] = useState('');
+  const [location, setLocation] = useState('');
+  const [clientName, setClientName] = useState('');
+  const [budget, setBudget] = useState('');
+  const [status, setStatus] = useState<ProjectStatus>('planning');
+  const [startDate, setStartDate] = useState(
+    new Date().toISOString().split('T')[0]
+  );
+  const [description, setDescription] = useState('');
 
+  // ── Envío del formulario ──────────────────────────────────
   function handleSubmit(): void {
-    if (!title.trim()) return;
+    // Validación: nombre y ubicación son obligatorios
+    if (!name.trim() || !location.trim()) return;
 
-    // TODO: llamar mutate con los datos del formulario
-    // ─────────────────────────────────────────────────
-    // createItem(
-    //   { title, body },
-    //   {
-    //     // onSuccess se ejecuta TRAS invalidateQueries del hook
-    //     onSuccess: () => navigation.goBack(),
-    //   },
-    // );
-    console.log('TODO: implementar createItem({ title, body })');
+    const numericBudget = Number(budget.replace(/[^0-9]/g, ''));
+    const finalBudget = isNaN(numericBudget) ? 0 : numericBudget;
+
+    createProject(
+      {
+        name: name.trim(),
+        location: location.trim(),
+        clientName: clientName.trim() || 'Cliente por asignar',
+        budget: finalBudget,
+        status,
+        startDate,
+        description: description.trim() || undefined,
+      },
+      {
+        // Al completar la mutación (tras invalidateQueries), volver a la lista
+        onSuccess: () => navigation.goBack(),
+      }
+    );
   }
 
-  const canSubmit = title.trim().length > 0 && !isPending;
+  const canSubmit = name.trim().length > 0 && location.trim().length > 0 && !isPending;
 
   return (
     <KeyboardAvoidingView
@@ -70,39 +100,114 @@ export function CreateScreen(): React.JSX.Element {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.sectionLabel}>Datos del nuevo ítem</Text>
+        <Text style={styles.sectionLabel}>Datos del nuevo proyecto</Text>
 
-        {/* Campo nombre / título */}
+        {/* Nombre del proyecto */}
         <View style={styles.field}>
           <Text style={styles.fieldLabel}>
-            Nombre{' '}
+            Nombre del proyecto{' '}
             <Text style={styles.required}>*</Text>
           </Text>
           <TextInput
             style={styles.input}
-            value={title}
-            onChangeText={setTitle}
-            placeholder="Nombre del ítem…"
+            value={name}
+            onChangeText={setName}
+            placeholder="Ej. Torre Empresarial Norte"
             placeholderTextColor={COLORS.textMuted}
             returnKeyType="next"
           />
         </View>
 
-        {/* TODO: agregar campos adicionales para tu dominio */}
-        {/* Por ejemplo:                                     */}
-        {/* <View style={styles.field}>                       */}
-        {/*   <Text style={styles.fieldLabel}>Precio</Text>  */}
-        {/*   <TextInput … />                                 */}
-        {/* </View>                                           */}
+        {/* Ubicación de la obra */}
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>
+            Ubicación{' '}
+            <Text style={styles.required}>*</Text>
+          </Text>
+          <TextInput
+            style={styles.input}
+            value={location}
+            onChangeText={setLocation}
+            placeholder="Ej. Bogotá, Cra 15 #93-40"
+            placeholderTextColor={COLORS.textMuted}
+            returnKeyType="next"
+          />
+        </View>
 
-        {/* Campo descripción / cuerpo (genérico) */}
+        {/* Nombre del cliente */}
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Cliente</Text>
+          <TextInput
+            style={styles.input}
+            value={clientName}
+            onChangeText={setClientName}
+            placeholder="Ej. Constructora Andina S.A."
+            placeholderTextColor={COLORS.textMuted}
+            returnKeyType="next"
+          />
+        </View>
+
+        {/* Presupuesto */}
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Presupuesto (COP)</Text>
+          <TextInput
+            style={styles.input}
+            value={budget}
+            onChangeText={setBudget}
+            placeholder="Ej. 150000000"
+            placeholderTextColor={COLORS.textMuted}
+            keyboardType="numeric"
+            returnKeyType="next"
+          />
+        </View>
+
+        {/* Estado del proyecto — selector visual */}
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Estado</Text>
+          <View style={styles.statusRow}>
+            {STATUS_OPTIONS.map((opt) => (
+              <Pressable
+                key={opt.value}
+                style={[
+                  styles.statusChip,
+                  status === opt.value && styles.statusChipActive,
+                ]}
+                onPress={() => setStatus(opt.value)}
+              >
+                <Text
+                  style={[
+                    styles.statusChipText,
+                    status === opt.value && styles.statusChipTextActive,
+                  ]}
+                >
+                  {opt.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        {/* Fecha de inicio */}
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Fecha de inicio</Text>
+          <TextInput
+            style={styles.input}
+            value={startDate}
+            onChangeText={setStartDate}
+            placeholder="YYYY-MM-DD"
+            placeholderTextColor={COLORS.textMuted}
+            returnKeyType="next"
+          />
+        </View>
+
+        {/* Descripción de la obra */}
         <View style={styles.field}>
           <Text style={styles.fieldLabel}>Descripción</Text>
           <TextInput
             style={[styles.input, styles.multiline]}
-            value={body}
-            onChangeText={setBody}
-            placeholder="Descripción opcional…"
+            value={description}
+            onChangeText={setDescription}
+            placeholder="Detalles de la obra, especificaciones técnicas..."
             placeholderTextColor={COLORS.textMuted}
             multiline
             numberOfLines={4}
@@ -119,7 +224,7 @@ export function CreateScreen(): React.JSX.Element {
           {isPending ? (
             <ActivityIndicator size="small" color={COLORS.background} />
           ) : (
-            <Text style={styles.buttonText}>Crear ítem</Text>
+            <Text style={styles.buttonText}>Registrar proyecto</Text>
           )}
         </Pressable>
 
@@ -151,9 +256,24 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
     padding: SPACING.sm,
     ...TYPOGRAPHY.body,
-    color: COLORS.text,
+    color: COLORS.textPrimary,
   },
   multiline: { minHeight: 96, paddingTop: SPACING.sm },
+  statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs },
+  statusChip: {
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: RADIUS.full,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+  },
+  statusChipActive: {
+    backgroundColor: COLORS.accent,
+    borderColor: COLORS.accent,
+  },
+  statusChipText: { ...TYPOGRAPHY.caption, color: COLORS.textSecondary },
+  statusChipTextActive: { color: COLORS.background, fontWeight: '700' },
   button: {
     backgroundColor: COLORS.accent,
     borderRadius: RADIUS.sm,

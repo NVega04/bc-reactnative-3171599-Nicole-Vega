@@ -1,39 +1,44 @@
 // src/types/index.ts
-// Interfaces del dominio del proyecto.
-// TODO: adaptar los campos a tu dominio asignado.
+// Interfaces del dominio de construcción — Construimos SAS.
+// Modelo de proyecto de obra.
 
 // ============================================================
-// MODELO PRINCIPAL — Item
+// MODELO PRINCIPAL — Project
 // ============================================================
-// Este es el modelo genérico del recurso de tu dominio.
-// Reemplaza o extiende esta interfaz con los campos reales de tu API.
-//
-// Ejemplos por dominio:
-//   Biblioteca  → Book:   { id, title, author, year, isbn }
-//   Farmacia    → Product:{ id, name, price, stock, category }
-//   Restaurante → Dish:   { id, name, price, category, spiceLevel }
-//   Cine        → Movie:  { id, title, director, duration, genre }
+// Representa un proyecto de construcción en la empresa Construimos SAS.
+// Cada obra tiene ubicación, cliente, presupuesto y estado.
 
-export interface Item {
+export interface Project {
   id: string | number;
-  // TODO: renombra este campo según tu dominio (title, name, etc.)
+  // Nombre del proyecto (ej. "Torre Norte", "Edificio Central")
   name: string;
-  // TODO: agrega campos específicos de tu dominio
-  // Ejemplo (Biblioteca):
-  //   author: string;
-  //   year: number;
-  //   isbn?: string;
-  // Ejemplo (Farmacia):
-  //   price: number;
-  //   stock: number;
-  //   prescription: boolean;
+  // Ubicación física de la obra
+  location: string;
+  // Nombre del cliente que contrató la obra
+  clientName: string;
+  // Presupuesto asignado en pesos colombianos (COP)
+  budget: number;
+  // Estado actual del proyecto de construcción
+  status: ProjectStatus;
+  // Fecha de inicio de la obra (formato ISO 8601)
+  startDate: string;
+  // Descripción opcional con detalles de la obra
   description?: string;
 }
 
 // ============================================================
+// ESTADOS DE UN PROYECTO DE CONSTRUCCIÓN
+// ============================================================
+export type ProjectStatus =
+  | 'planning'      // En planeación — estudios y diseños
+  | 'in_progress'   // En ejecución — obra en marcha
+  | 'completed'     // Finalizado — obra entregada
+  | 'on_hold';      // Suspendido — obra detenida temporalmente
+
+// ============================================================
 // PAYLOAD DE CREACIÓN
 // ============================================================
-// Lo que se envía en el POST para crear un nuevo ítem.
-// Generalmente es el modelo sin el campo `id` (lo asigna el servidor).
+// Datos que se envían al crear un nuevo proyecto.
+// El servidor asigna el id automáticamente.
 
-export type CreateItemPayload = Omit<Item, 'id'>;
+export type CreateProjectPayload = Omit<Project, 'id'>;

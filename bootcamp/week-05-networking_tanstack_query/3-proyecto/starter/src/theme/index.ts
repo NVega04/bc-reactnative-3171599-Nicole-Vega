@@ -1,5 +1,6 @@
 // src/theme/index.ts
-// Sistema de diseño centralizado — misma paleta que weeks 02-04.
+// Sistema de diseño centralizado para Construimos SAS.
+// Paleta oscura con acento naranja — identidad del sector construcción.
 
 export const COLORS = {
   background: '#0d1117',
@@ -8,10 +9,10 @@ export const COLORS = {
   textPrimary: '#e6edf3',
   textSecondary: '#8b949e',
   textMuted: '#484f58',
-  accent: '#61DAFB',
-  success: '#3fb950',
-  warning: '#d29922',
-  error: '#f85149',
+  accent: '#f0883e',       // Naranja construcción
+  success: '#3fb950',       // Verde — proyecto finalizado
+  warning: '#d29922',       // Ámbar — proyecto en planeación
+  error: '#f85149',         // Rojo — proyecto suspendido / error
   border: '#30363d',
 } as const;
 

@@ -1,5 +1,6 @@
-// App.tsx — Punto de entrada del proyecto semana 05
-// QueryClientProvider + NavigationContainer en la raíz
+// App.tsx — Punto de entrada de Construimos SAS
+// QueryClientProvider + NavigationContainer en la raíz.
+// Aplicación de gestión de proyectos de construcción.
 
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -14,7 +15,7 @@ import { RootNavigator } from './src/navigation/RootNavigator';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 2,  // 2 minutos — ajusta según la volatilidad de tu API
+      staleTime: 1000 * 60 * 2,  // 2 minutos — los proyectos de obra no cambian a cada segundo
       retry: 2,
       refetchOnWindowFocus: false,  // En mobile no hay "ventana", desactivamos
     },

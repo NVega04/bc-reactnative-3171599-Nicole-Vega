@@ -1,47 +1,53 @@
-# Proyecto Semana 05 — Networking y TanStack Query v5
+# Construimos SAS — Proyecto Semana 05
 
-## 🎯 Objetivo
+Networking y TanStack Query v5 aplicado al dominio de construcción.
 
-Construir una app que consume una **API REST real** usando Axios y TanStack Query v5. La app mostrará una lista de ítems de tu dominio, navegará al detalle, permitirá crear nuevos ítems con un formulario básico y manejará todos los estados de la red (loading, error, vacío, pull-to-refresh).
+## 🏗️ Dominio: Construimos SAS
 
----
+**Construimos SAS** es una empresa de construcción que gestiona proyectos de obra. La app permite visualizar, crear y consultar el detalle de proyectos de construcción registrados en el sistema.
 
-## 📋 Tu Dominio Asignado
+### Modelo de datos: Project
 
-**Dominio**: _El instructor te asignará tu dominio_
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | `string \| number` | Identificador único del proyecto |
+| `name` | `string` | Nombre del proyecto (ej. "Torre Norte") |
+| `location` | `string` | Ubicación física de la obra |
+| `clientName` | `string` | Nombre del cliente que contrató la obra |
+| `budget` | `number` | Presupuesto asignado en COP |
+| `status` | `ProjectStatus` | Estado: `planning`, `in_progress`, `completed`, `on_hold` |
+| `startDate` | `string` | Fecha de inicio de la obra (ISO 8601) |
+| `description` | `string?` | Descripción opcional del proyecto |
 
-Todos los aprendices implementan la misma arquitectura (Axios + TanStack Query) aplicada a su contexto único.
+### Estados del proyecto
 
----
+| Estado | Significado |
+|--------|-------------|
+| `planning` | En planeación — estudios y diseños |
+| `in_progress` | En ejecución — obra en marcha |
+| `completed` | Finalizado — obra entregada |
+| `on_hold` | Suspendido — obra detenida temporalmente |
 
-## 💡 Adaptación por Dominio
+## 🔌 API utilizada
 
-| Dominio | Endpoint sugerido | Modelo |
-|---------|------------------|--------|
-| Biblioteca | `/books` | `{ id, title, author, year }` |
-| Farmacia | `/products` | `{ id, name, price, stock }` |
-| Gimnasio | `/members` | `{ id, name, plan, joinDate }` |
-| Restaurante | `/dishes` | `{ id, name, price, category }` |
-| Cine | `/movies` | `{ id, title, director, duration }` |
-| Hotel | `/rooms` | `{ id, number, type, pricePerNight }` |
+**JSONPlaceholder** (`https://jsonplaceholder.typicode.com`) como proxy de práctica. El endpoint `/posts` actúa como `/projects`. Los datos se enriquecen con campos simulados del dominio de construcción (ubicación, cliente, presupuesto, estado) para mantener coherencia visual con el dominio.
 
-> **API de práctica**: Usa [JSONPlaceholder](https://jsonplaceholder.typicode.com/) (`/posts` como proxy) o [MockAPI](https://mockapi.io/) para crear tu propio endpoint del dominio.
+## 📱 Funcionalidades
 
----
+1. **Lista de proyectos** (`HomeScreen`) — FlatList con `useQuery`, tarjetas mostrando nombre, ubicación, presupuesto y estado
+2. **Detalle de proyecto** (`DetailScreen`) — Muestra todos los campos del proyecto
+3. **Crear proyecto** (`CreateScreen`) — Formulario con `useMutation` e `invalidateQueries`
+4. Pull-to-refresh, estados de loading, error (con reintentar) y empty
 
-## ✅ Requisitos Funcionales
+## 🚀 Cómo ejecutar
 
-1. **Lista**: Pantalla `HomeScreen` con `FlatList` cargada desde la API con `useQuery`
-2. **Detalle**: Navegar a `DetailScreen` mostrando todos los campos del ítem
-3. **Crear**: Formulario en `CreateScreen` que envía un POST con `useMutation`
-4. **Pull-to-refresh**: `FlatList` con `onRefresh={refetch}` y `refreshing={isFetching}`
-5. **Loading state**: `ActivityIndicator` mientras `isLoading === true`
-6. **Error state**: Mensaje + botón "Reintentar" cuando `isError === true`
-7. **Empty state**: `ListEmptyComponent` cuando `data.length === 0`
+```bash
+cd starter
+pnpm install
+pnpm start
+```
 
----
-
-## 🏗️ Arquitectura del Proyecto
+## 🏗️ Arquitectura
 
 ```
 starter/
@@ -53,62 +59,16 @@ starter/
     ├── services/
     │   └── api.ts                # Instancia Axios con baseURL
     ├── hooks/
-    │   ├── useItems.ts           # useQuery para listar ítems
-    │   └── useCreateItem.ts      # useMutation para crear ítems
+    │   └── useProjects.ts        # useQuery + useMutation para proyectos
     ├── navigation/
     │   ├── types.ts              # Tipos de navegación
-    │   └── RootNavigator.tsx     # Stack con 3 pantallas
+    │   └── RootNavigator.tsx     # Stack con Home, Detail, Create
     ├── screens/
-    │   ├── HomeScreen.tsx        # Lista con useQuery
-    │   ├── DetailScreen.tsx      # Detalle del ítem
-    │   └── CreateScreen.tsx      # Formulario de creación
+    │   ├── HomeScreen.tsx        # Lista de proyectos con useProjects
+    │   ├── DetailScreen.tsx      # Detalle del proyecto con useProjectById
+    │   └── CreateScreen.tsx      # Formulario con useCreateProject
     ├── types/
-    │   └── index.ts              # Interfaces del dominio
+    │   └── index.ts              # Interfaces Project, ProjectStatus, CreateProjectPayload
     └── theme/
-        └── index.ts              # COLORS, TYPOGRAPHY, SPACING
+        └── index.ts              # Paleta naranja construcción
 ```
-
----
-
-## 🛠️ Entregables
-
-1. App funcional en simulador iOS y/o Android
-2. `useQuery` consumiendo al menos un endpoint real de tu dominio
-3. `useMutation` con `invalidateQueries` en `onSuccess`
-4. Manejo de loading, error y empty states en `HomeScreen`
-5. Pull-to-refresh funcional
-6. README con descripción de tu dominio, API usada y capturas de pantalla
-
----
-
-## 📊 Criterios de Evaluación
-
-Ver [rubrica-evaluacion.md](../../rubrica-evaluacion.md)
-
-
-Implementar los conceptos de **Networking y TanStack Query v5** aplicados a tu dominio asignado.
-
-## 📋 Tu Dominio Asignado
-
-**Dominio**: [El instructor te asignará tu dominio único al inicio del bootcamp]
-
-> 📌 Recuerda: tu implementación debe ser coherente con tu dominio.
-> No copies implementaciones de otros aprendices.
-
-## 🚀 Cómo ejecutar
-
-```bash
-cd starter
-pnpm install
-pnpm start
-```
-
-## 🛠️ Entregables
-
-1. App funcional en simulador iOS y/o Android
-2. Código adaptado a tu dominio
-3. README actualizado con descripción de tu implementación
-
-## 📊 Criterios de Evaluación
-
-Ver [../../rubrica-evaluacion.md](../../rubrica-evaluacion.md)

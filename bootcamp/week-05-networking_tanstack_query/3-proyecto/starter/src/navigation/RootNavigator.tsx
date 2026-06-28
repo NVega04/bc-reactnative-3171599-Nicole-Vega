@@ -1,5 +1,6 @@
 // src/navigation/RootNavigator.tsx
-// Stack Navigator con tres pantallas: Home, Detail y Create.
+// Stack Navigator con tres pantallas: lista de proyectos, detalle y creación.
+// Construimos SAS — gestión de obras de construcción.
 
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -30,8 +31,8 @@ export function RootNavigator(): React.JSX.Element {
         name="Home"
         component={HomeScreen}
         options={({ navigation }) => ({
-          // TODO: cambiar el título al nombre de tu dominio
-          title: 'Ítems',
+          // Título de la lista principal — dominio construcción
+          title: 'Proyectos',
           headerRight: () => (
             <Pressable onPress={() => navigation.navigate('Create')}>
               <Text style={{ color: COLORS.accent, fontSize: 24, fontWeight: '300' }}>
@@ -49,7 +50,7 @@ export function RootNavigator(): React.JSX.Element {
       <Stack.Screen
         name="Create"
         component={CreateScreen}
-        options={{ title: 'Nuevo ítem', presentation: 'modal' }}
+        options={{ title: 'Nuevo Proyecto', presentation: 'modal' }}
       />
     </Stack.Navigator>
   );
