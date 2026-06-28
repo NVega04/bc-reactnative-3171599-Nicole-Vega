@@ -1,5 +1,6 @@
 // src/hooks/usePreferences.ts
 // Hook de preferencias del usuario almacenadas con MMKV.
+// Dominio: Construimos SAS — orden, modo compacto, paginación y filtro por estado.
 // TODO: implementar los hooks reactivos de MMKV.
 
 // TODO: importar los hooks de MMKV
@@ -8,25 +9,26 @@
 
 // ─── Claves de preferencias (evitar strings sueltos) ─────────────────────────
 const PREF_KEYS = {
-  SORT_ORDER:   'pref_sortOrder',
+  SORT_ORDER: 'pref_sortOrder',
   COMPACT_MODE: 'pref_compactMode',
-  ITEMS_PER_PAGE: 'pref_itemsPerPage',
-  // TODO: agrega claves específicas de tu dominio
-  // Ejemplo (Farmacia): SHOW_OUT_OF_STOCK: 'pref_showOutOfStock',
+  PROJECTS_PER_PAGE: 'pref_projectsPerPage',
+  FILTER_STATUS: 'pref_filterStatus',
 } as const;
 
-// ─── Tipo de los valores de sortOrder ─────────────────────────────────────────
+// ─── Tipos de los valores de preferencias ────────────────────────────────────
 export type SortOrder = 'asc' | 'desc';
+export type FilterStatus = 'all' | 'planning' | 'in_progress' | 'completed';
 
-// ─── Hook principal ────────────────────────────────────────────────────────────
+// ─── Hook principal ──────────────────────────────────────────────────────────
 export function usePreferences() {
   // TODO: reemplazar los useState por hooks de MMKV
   // ─────────────────────────────────────────────
   // const [sortOrder, setSortOrder]       = useMMKVString(PREF_KEYS.SORT_ORDER, storage);
   // const [compactMode, setCompactMode]   = useMMKVBoolean(PREF_KEYS.COMPACT_MODE, storage);
-  // const [itemsPerPage, setItemsPerPage] = useMMKVNumber(PREF_KEYS.ITEMS_PER_PAGE, storage);
+  // const [projectsPerPage, setProjectsPerPage] = useMMKVNumber(PREF_KEYS.PROJECTS_PER_PAGE, storage);
+  // const [filterStatus, setFilterStatus] = useMMKVString(PREF_KEYS.FILTER_STATUS, storage);
 
-  // Placeholder — reemplazar al implementar
+  // Placeholder — reemplazar al implementar MMKV
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const sortOrder = 'asc';
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -36,11 +38,13 @@ export function usePreferences() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const setCompactMode = (_value: boolean | undefined) => {};
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const itemsPerPage = 10;
+  const projectsPerPage = 10;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const setItemsPerPage = (_value: number | undefined) => {};
-
-  // TODO: agrega preferencias adicionales de tu dominio aquí
+  const setProjectsPerPage = (_value: number | undefined) => {};
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const filterStatus = 'all';
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const setFilterStatus = (_value: string | undefined) => {};
 
   return {
     // Valores con defaults para evitar undefined
@@ -50,7 +54,10 @@ export function usePreferences() {
     compactMode: compactMode ?? false,
     setCompactMode,
 
-    itemsPerPage: itemsPerPage ?? 10,
-    setItemsPerPage: (value: number) => setItemsPerPage(value),
+    projectsPerPage: projectsPerPage ?? 10,
+    setProjectsPerPage: (value: number) => setProjectsPerPage(value),
+
+    filterStatus: (filterStatus ?? 'all') as FilterStatus,
+    setFilterStatus: (value: FilterStatus) => setFilterStatus(value),
   };
 }

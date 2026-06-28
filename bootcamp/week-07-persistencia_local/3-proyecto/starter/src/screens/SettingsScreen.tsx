@@ -1,6 +1,7 @@
 // src/screens/SettingsScreen.tsx
 // Pantalla de ajustes con preferencias persistidas en MMKV
 // y un dato sensible persistido con Expo SecureStore.
+// Dominio: Construimos SAS — construcción.
 //
 // Esta es la pantalla CLAVE de la semana 07.
 // El estudiante debe implementar los TODOs para hacer funcionar
@@ -22,14 +23,22 @@ import {
 // import * as SecureStore from 'expo-secure-store';
 
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import { usePreferences } from '../hooks/usePreferences';
+import { usePreferences, type FilterStatus } from '../hooks/usePreferences';
 
 // ============================================================
-// Clave para el dato sensible de ejemplo (SecureStore)
-// Adaptar a tu dominio: 'USER_PIN', 'API_KEY', 'ACCESS_CODE'…
+// Clave para el dato sensible (SecureStore)
+// Dominio Construimos SAS: código de acceso a la obra
 // ============================================================
-const SENSITIVE_KEY = 'demo_sensitive_value';
-const MOCK_SENSITIVE = 'SuPeRsEcReT-2025';
+const SENSITIVE_KEY = 'site_access_code';
+const MOCK_SENSITIVE = 'CONSTRU-2025-ALPHA';
+
+// ─── Etiquetas para los filtros de estado ───────────────────────────────────
+const FILTER_OPTIONS: { value: FilterStatus; label: string }[] = [
+  { value: 'all', label: 'Todos' },
+  { value: 'planning', label: 'En planeación' },
+  { value: 'in_progress', label: 'En progreso' },
+  { value: 'completed', label: 'Completados' },
+];
 
 export function SettingsScreen(): React.JSX.Element {
   const {
@@ -37,8 +46,10 @@ export function SettingsScreen(): React.JSX.Element {
     setSortOrder,
     compactMode,
     setCompactMode,
-    itemsPerPage,
-    setItemsPerPage,
+    projectsPerPage,
+    setProjectsPerPage,
+    filterStatus,
+    setFilterStatus,
   } = usePreferences();
 
   // Estado local para mostrar si el dato sensible está guardado
@@ -46,7 +57,7 @@ export function SettingsScreen(): React.JSX.Element {
   const [maskedValue, setMaskedValue] = useState<string | null>(null);
 
   // ============================================================
-  // Función para guardar el dato sensible con SecureStore
+  // Función para guardar el código de acceso con SecureStore
   // ============================================================
   async function handleSaveSensitive(): Promise<void> {
     // TODO: reemplaza el alert con SecureStore.setItemAsync
@@ -55,7 +66,7 @@ export function SettingsScreen(): React.JSX.Element {
 
     Alert.alert(
       '⚠️ Pendiente',
-      'Implementa SecureStore.setItemAsync para guardar el dato sensible.',
+      'Implementa SecureStore.setItemAsync para guardar el código de acceso a obra.',
     );
 
     // Una vez implementado, descomenta:
@@ -63,7 +74,7 @@ export function SettingsScreen(): React.JSX.Element {
   }
 
   // ============================================================
-  // Función para leer el dato sensible desde SecureStore
+  // Función para leer el código de acceso desde SecureStore
   // ============================================================
   async function handleReadSensitive(): Promise<void> {
     // TODO: reemplaza con SecureStore.getItemAsync
@@ -74,17 +85,17 @@ export function SettingsScreen(): React.JSX.Element {
     //   const masked = value.slice(0, 3) + '•••' + value.slice(-3);
     //   setMaskedValue(masked);
     // } else {
-    //   Alert.alert('No encontrado', 'No hay dato sensible guardado aún.');
+    //   Alert.alert('No encontrado', 'No hay código de acceso guardado aún.');
     // }
 
     Alert.alert(
       '⚠️ Pendiente',
-      'Implementa SecureStore.getItemAsync para leer el dato sensible.',
+      'Implementa SecureStore.getItemAsync para leer el código de acceso.',
     );
   }
 
   // ============================================================
-  // Función para eliminar el dato sensible de SecureStore
+  // Función para eliminar el código de acceso de SecureStore
   // ============================================================
   async function handleDeleteSensitive(): Promise<void> {
     // TODO: reemplaza con SecureStore.deleteItemAsync
@@ -92,21 +103,20 @@ export function SettingsScreen(): React.JSX.Element {
     // await SecureStore.deleteItemAsync(SENSITIVE_KEY);
     // setIsSaved(false);
     // setMaskedValue(null);
-    // Alert.alert('Eliminado', 'El dato sensible fue removido de SecureStore.');
+    // Alert.alert('Eliminado', 'El código de acceso fue removido de SecureStore.');
 
     Alert.alert(
       '⚠️ Pendiente',
-      'Implementa SecureStore.deleteItemAsync para eliminar el dato sensible.',
+      'Implementa SecureStore.deleteItemAsync para eliminar el código de acceso.',
     );
   }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-
       {/* ──────────────────────────────────────────────────────
           SECCIÓN MMKV — Preferencias de la app
       ────────────────────────────────────────────────────── */}
-      <Text style={styles.sectionTitle}>Preferencias de la app</Text>
+      <Text style={styles.sectionTitle}>Preferencias de obra</Text>
       <Text style={styles.sectionHint}>
         Estos valores se persisten con MMKV. Cambian en tiempo real sin
         necesidad de pulsar "Guardar".
@@ -117,7 +127,7 @@ export function SettingsScreen(): React.JSX.Element {
         <View style={styles.rowInfo}>
           <Text style={styles.rowLabel}>Modo compacto</Text>
           <Text style={styles.rowDesc}>
-            Muestra menos información por ítem en la lista
+            Muestra menos información por proyecto en la lista
           </Text>
         </View>
 
@@ -134,7 +144,7 @@ export function SettingsScreen(): React.JSX.Element {
 
       {/* Preferencia: Orden de la lista */}
       <View style={[styles.row, styles.rowColumn]}>
-        <Text style={styles.rowLabel}>Orden de la lista</Text>
+        <Text style={styles.rowLabel}>Orden de proyectos</Text>
         <View style={styles.segmented}>
           {(['asc', 'desc'] as const).map((opt) => (
             <Pressable
@@ -159,27 +169,30 @@ export function SettingsScreen(): React.JSX.Element {
         <Text style={styles.rowDesc}>
           {/* TODO: implementa useMMKVString en usePreferences para
               que este valor persista entre sesiones. */}
-          Valor actual: <Text style={styles.mono}>{sortOrder}</Text>
+          Valor actual:{' '}
+          <Text style={styles.mono}>
+            {sortOrder === 'asc' ? 'ascendente' : 'descendente'}
+          </Text>
         </Text>
       </View>
 
-      {/* Preferencia: Ítems por página */}
+      {/* Preferencia: Proyectos por página */}
       <View style={[styles.row, styles.rowColumn]}>
-        <Text style={styles.rowLabel}>Ítems por página</Text>
+        <Text style={styles.rowLabel}>Proyectos por página</Text>
         <View style={styles.segmented}>
           {([5, 10, 20] as const).map((n) => (
             <Pressable
               key={n}
               style={[
                 styles.segment,
-                itemsPerPage === n && styles.segmentActive,
+                projectsPerPage === n && styles.segmentActive,
               ]}
-              onPress={() => setItemsPerPage(n)}
+              onPress={() => setProjectsPerPage(n)}
             >
               <Text
                 style={[
                   styles.segmentText,
-                  itemsPerPage === n && styles.segmentTextActive,
+                  projectsPerPage === n && styles.segmentTextActive,
                 ]}
               >
                 {n}
@@ -190,49 +203,82 @@ export function SettingsScreen(): React.JSX.Element {
         <Text style={styles.rowDesc}>
           {/* TODO: implementa useMMKVNumber en usePreferences para
               que este valor también persista. */}
-          Valor actual: <Text style={styles.mono}>{itemsPerPage}</Text>
+          Valor actual: <Text style={styles.mono}>{projectsPerPage}</Text>
+        </Text>
+      </View>
+
+      {/* Preferencia: Filtrar por estado de obra */}
+      <View style={[styles.row, styles.rowColumn]}>
+        <Text style={styles.rowLabel}>Filtrar por estado</Text>
+        <View style={styles.segmentedScroll}>
+          {FILTER_OPTIONS.map((opt) => (
+            <Pressable
+              key={opt.value}
+              style={[
+                styles.segment,
+                filterStatus === opt.value && styles.segmentActive,
+              ]}
+              onPress={() => setFilterStatus(opt.value)}
+            >
+              <Text
+                style={[
+                  styles.segmentText,
+                  filterStatus === opt.value && styles.segmentTextActive,
+                ]}
+              >
+                {opt.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Text style={styles.rowDesc}>
+          {/* TODO: implementa useMMKVString para filterStatus en usePreferences. */}
+          Valor actual: <Text style={styles.mono}>{filterStatus}</Text>
         </Text>
       </View>
 
       {/* ──────────────────────────────────────────────────────
-          SECCIÓN SecureStore — Dato sensible de demostración
+          SECCIÓN SecureStore — Dato sensible de obra
       ────────────────────────────────────────────────────── */}
       <Text style={[styles.sectionTitle, { marginTop: SPACING.xl }]}>
-        Datos sensibles (SecureStore)
+        Seguridad de obra (SecureStore)
       </Text>
       <Text style={styles.sectionHint}>
-        SecureStore cifra el valor en Keychain (iOS) o Keystore (Android).
-        Nunca mostrar el valor completo en pantalla.
+        SecureStore cifra el valor en Keychain (iOS) o Keystore (Android). El
+        código de acceso a la obra nunca se muestra en texto plano.
       </Text>
 
       <Text style={styles.rowDesc}>
-        Dato de ejemplo: <Text style={styles.mono}>{SENSITIVE_KEY}</Text>
+        Clave:{' '}
+        <Text style={styles.mono}>{SENSITIVE_KEY}</Text>
       </Text>
 
       {maskedValue && (
         <View style={styles.maskedContainer}>
-          <Text style={styles.rowLabel}>Valor leído (enmascarado):</Text>
+          <Text style={styles.rowLabel}>
+            Código de acceso (enmascarado):
+          </Text>
           <Text style={styles.maskedValue}>{maskedValue}</Text>
         </View>
       )}
 
       <View style={styles.secureActions}>
         <Pressable style={styles.btnSecure} onPress={handleSaveSensitive}>
-          <Text style={styles.btnSecureText}>💾 Guardar</Text>
+          <Text style={styles.btnSecureText}>💾 Guardar código</Text>
         </Pressable>
         <Pressable
           style={[styles.btnSecure, styles.btnSecureAlt]}
           onPress={handleReadSensitive}
         >
           <Text style={[styles.btnSecureText, { color: COLORS.accent }]}>
-            🔍 Leer
+            🔍 Leer código
           </Text>
         </Pressable>
         <Pressable
           style={[styles.btnSecure, styles.btnDanger]}
           onPress={handleDeleteSensitive}
         >
-          <Text style={[styles.btnSecureText, { color: COLORS.error }]}>
+          <Text style={[styles.btnSecureText, { color: COLORS.danger }]}>
             🗑️ Eliminar
           </Text>
         </Pressable>
@@ -241,9 +287,10 @@ export function SettingsScreen(): React.JSX.Element {
       {/* Nota pedagógica */}
       <View style={styles.infoBox}>
         <Text style={styles.infoText}>
-          💡 <Text style={{ fontWeight: '700' }}>Tip:</Text> En una app real
-          guardarías en SecureStore el token JWT, el PIN del usuario o la
-          clave de cifrado local — nunca en AsyncStorage ni MMKV sin cifrar.
+          💡{' '}
+          <Text style={{ fontWeight: '700' }}>Tip:</Text> En Construimos SAS,
+          el código de acceso a obra se guarda en SecureStore porque es un dato
+          sensible. Nunca se almacena en AsyncStorage ni MMKV sin cifrar.
         </Text>
       </View>
     </ScrollView>
@@ -252,10 +299,18 @@ export function SettingsScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  content: { padding: SPACING.lg, paddingBottom: SPACING.xxl, gap: SPACING.sm },
+  content: {
+    padding: SPACING.lg,
+    paddingBottom: SPACING.xxl,
+    gap: SPACING.sm,
+  },
 
-  sectionTitle: { ...TYPOGRAPHY.subtitle, marginBottom: SPACING.xs },
-  sectionHint: { ...TYPOGRAPHY.caption, marginBottom: SPACING.md, fontStyle: 'italic' },
+  sectionTitle: { ...TYPOGRAPHY.title, marginBottom: SPACING.xs },
+  sectionHint: {
+    ...TYPOGRAPHY.caption,
+    marginBottom: SPACING.md,
+    fontStyle: 'italic',
+  },
 
   row: {
     flexDirection: 'row',
@@ -265,21 +320,33 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
     padding: SPACING.md,
   },
-  rowColumn: { flexDirection: 'column', alignItems: 'flex-start', gap: SPACING.sm },
+  rowColumn: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: SPACING.sm,
+  },
   rowInfo: { flex: 1, marginRight: SPACING.md },
   rowLabel: { ...TYPOGRAPHY.body, fontWeight: '600' },
   rowDesc: { ...TYPOGRAPHY.caption, marginTop: 2 },
   mono: { fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace' },
 
-  segmented: { flexDirection: 'row', gap: SPACING.xs },
+  segmented: { flexDirection: 'row', gap: SPACING.xs, flexWrap: 'wrap' },
+  segmentedScroll: {
+    flexDirection: 'row',
+    gap: SPACING.xs,
+    flexWrap: 'wrap',
+  },
   segment: {
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.xs,
+    borderRadius: RADIUS.sm,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
   },
-  segmentActive: { backgroundColor: COLORS.accent, borderColor: COLORS.accent },
+  segmentActive: {
+    backgroundColor: COLORS.accent,
+    borderColor: COLORS.accent,
+  },
   segmentText: { ...TYPOGRAPHY.caption },
   segmentTextActive: { color: COLORS.background, fontWeight: '700' },
 
@@ -312,15 +379,19 @@ const styles = StyleSheet.create({
   btnDanger: {
     backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: COLORS.error,
+    borderColor: COLORS.danger,
   },
-  btnSecureText: { ...TYPOGRAPHY.caption, fontWeight: '700', color: COLORS.background },
+  btnSecureText: {
+    ...TYPOGRAPHY.caption,
+    fontWeight: '700',
+    color: COLORS.background,
+  },
 
   infoBox: {
     backgroundColor: COLORS.surface,
     borderLeftWidth: 3,
     borderLeftColor: COLORS.accent,
-    borderRadius: RADIUS.xs,
+    borderRadius: RADIUS.sm,
     padding: SPACING.md,
     marginTop: SPACING.md,
   },

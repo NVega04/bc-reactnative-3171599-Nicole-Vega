@@ -1,4 +1,6 @@
 // src/navigation/RootNavigator.tsx
+// Navegador principal de Construimos SAS con tres pantallas:
+// Home (lista de proyectos), Create (nuevo proyecto), Settings (ajustes).
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -24,13 +26,15 @@ export function RootNavigator(): React.JSX.Element {
         name="Home"
         component={HomeScreen}
         options={({ navigation }) => ({
-          title: 'Ítems',
+          title: 'Construimos SAS',
           headerRight: () => (
             <Pressable
               onPress={() => navigation.navigate('Create')}
               style={{ marginRight: 4 }}
             >
-              <Text style={{ color: COLORS.accent, fontSize: 28, lineHeight: 32 }}>+</Text>
+              <Text style={{ color: COLORS.accent, fontSize: 28, lineHeight: 32 }}>
+                +
+              </Text>
             </Pressable>
           ),
           headerLeft: () => (
@@ -46,12 +50,12 @@ export function RootNavigator(): React.JSX.Element {
       <Stack.Screen
         name="Create"
         component={CreateScreen}
-        options={{ title: 'Crear ítem', presentation: 'modal' }}
+        options={{ title: 'Nuevo proyecto', presentation: 'modal' }}
       />
       <Stack.Screen
         name="Settings"
         component={SettingsScreen}
-        options={{ title: 'Ajustes' }}
+        options={{ title: 'Ajustes de obra' }}
       />
     </Stack.Navigator>
   );

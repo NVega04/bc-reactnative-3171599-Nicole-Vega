@@ -1,19 +1,18 @@
 // src/types/index.ts
-// Tipos globales del proyecto.
-// TODO: adaptar 'Item' a los campos de tu dominio asignado.
+// Tipos globales del proyecto — dominio: Construimos SAS (construcción).
 
-export interface Item {
+export interface Project {
   id: number;
-  title: string;
-  body: string;
-  userId: number;
-  // TODO: agrega propiedades específicas de tu dominio
-  // Ejemplo (Farmacia): price: number; stock: number; category: string;
-  // Ejemplo (Biblioteca): author: string; isbn: string; available: boolean;
+  name: string;                    // Nombre del proyecto de obra
+  description: string;             // Descripción del proyecto
+  budget: number;                  // Presupuesto en COP
+  location: string;                // Ubicación de la obra
+  status: 'planning' | 'in_progress' | 'completed'; // Estado del proyecto
+  managerId: number;              // ID del encargado / maestro de obra
 }
 
-// Tipo para el estado offline de la lista
-export interface ItemsWithSource {
-  items: Item[];
+// Tipo para el estado offline de la lista de proyectos
+export interface ProjectsWithSource {
+  projects: Project[];
   source: 'network' | 'cache';
 }

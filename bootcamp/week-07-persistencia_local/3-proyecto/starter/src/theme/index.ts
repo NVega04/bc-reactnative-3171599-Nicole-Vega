@@ -1,4 +1,6 @@
 // src/theme/index.ts
+// Tema de Construimos SAS — paleta oscura con acento naranja/ámbar
+// (colores corporativos de una constructora).
 export const COLORS = {
   background:   '#0f172a',
   surface:      '#1e293b',
@@ -12,6 +14,9 @@ export const COLORS = {
   textMuted:    '#94a3b8',
   border:       '#334155',
 } as const;
+
+// Alias semántico para SettingsScreen
+export const ERROR = COLORS.danger;
 
 export const SPACING = {
   xs: 4,

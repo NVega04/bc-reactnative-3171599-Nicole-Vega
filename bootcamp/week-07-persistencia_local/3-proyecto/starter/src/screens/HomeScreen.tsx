@@ -1,9 +1,10 @@
 // src/screens/HomeScreen.tsx
-// Lista de ítems con soporte offline (caché AsyncStorage) y
-// respeto de las preferencias del usuario (orden, modo compacto).
+// Lista de proyectos de construcción con soporte offline (caché AsyncStorage)
+// y respeto de las preferencias del usuario (orden, modo compacto, filtro).
+// Dominio: Construimos SAS.
 // Esta pantalla está COMPLETAMENTE IMPLEMENTADA — es el punto de partida.
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -13,32 +14,43 @@ import {
   View,
 } from 'react-native';
 import type { HomeScreenProps } from '../navigation/types';
-import { useItems } from '../hooks/useItems';
+import { useProjects } from '../hooks/useItems';
 import { usePreferences } from '../hooks/usePreferences';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme';
-import type { Item } from '../types';
+import type { Project } from '../types';
 
-// ─── Sub-componente: fila de ítem ────────────────────────────────────────────
+// ─── Mapeo de estado a etiqueta en español ──────────────────────────────────
+const STATUS_LABEL: Record<Project['status'], string> = {
+  planning: 'En planeación',
+  in_progress: 'En progreso',
+  completed: 'Completado',
+};
 
-interface ItemRowProps {
-  item: Item;
+// ─── Sub-componente: fila de proyecto ───────────────────────────────────────
+
+interface ProjectRowProps {
+  project: Project;
   compact: boolean;
 }
 
-function ItemRow({ item, compact }: ItemRowProps): React.JSX.Element {
+function ProjectRow({ project, compact }: ProjectRowProps): React.JSX.Element {
+  const presupuesto = (project.budget / 1_000_000).toFixed(0);
   return (
     <View style={[styles.row, compact && styles.rowCompact]}>
       <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{String(item.id)}</Text>
+        <Text style={styles.avatarText}>{String(project.id)}</Text>
       </View>
       <View style={styles.rowContent}>
         <Text style={styles.rowTitle} numberOfLines={compact ? 1 : 2}>
-          {item.title}
+          {project.name}
         </Text>
         {!compact && (
-          <Text style={styles.rowBody} numberOfLines={2}>
-            {item.body}
-          </Text>
+          <>
+            <Text style={styles.rowLocation}>{project.location}</Text>
+            <Text style={styles.rowStatus}>
+              {STATUS_LABEL[project.status]} · ${presupuesto}M COP
+            </Text>
+          </>
         )}
       </View>
     </View>
@@ -48,22 +60,32 @@ function ItemRow({ item, compact }: ItemRowProps): React.JSX.Element {
 // ─── Pantalla ────────────────────────────────────────────────────────────────
 
 export function HomeScreen({ navigation }: HomeScreenProps): React.JSX.Element {
-  const { data, isLoading, isError, refetch, isFetching } = useItems();
-  const { sortOrder, compactMode } = usePreferences();
+  const { data, isLoading, isError, refetch, isFetching } = useProjects();
+  const { sortOrder, compactMode, filterStatus } = usePreferences();
 
-  // Aplicar ordenación de la preferencia MMKV
-  const sortedItems = React.useMemo(() => {
-    if (!data?.items) return [];
-    return [...data.items].sort((a, b) =>
+  // Aplicar ordenación y filtro desde las preferencias MMKV
+  const visibleProjects = useMemo(() => {
+    if (!data?.projects) return [];
+    let result = [...data.projects];
+
+    // Filtrar por estado de obra
+    if (filterStatus !== 'all') {
+      result = result.filter((p) => p.status === filterStatus);
+    }
+
+    // Ordenar alfabéticamente por nombre
+    result.sort((a, b) =>
       sortOrder === 'asc'
-        ? a.title.localeCompare(b.title)
-        : b.title.localeCompare(a.title),
+        ? a.name.localeCompare(b.name)
+        : b.name.localeCompare(a.name),
     );
-  }, [data?.items, sortOrder]);
+
+    return result;
+  }, [data?.projects, sortOrder, filterStatus]);
 
   const renderItem = useCallback(
-    ({ item }: { item: Item }) => (
-      <ItemRow item={item} compact={compactMode} />
+    ({ item }: { item: Project }) => (
+      <ProjectRow project={item} compact={compactMode} />
     ),
     [compactMode],
   );
@@ -79,7 +101,9 @@ export function HomeScreen({ navigation }: HomeScreenProps): React.JSX.Element {
   if (isError && !data) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>No hay conexión y no hay caché disponible</Text>
+        <Text style={styles.errorText}>
+          No hay conexión y no hay caché disponible
+        </Text>
         <Pressable style={styles.retryBtn} onPress={() => refetch()}>
           <Text style={styles.retryText}>Reintentar</Text>
         </Pressable>
@@ -89,17 +113,17 @@ export function HomeScreen({ navigation }: HomeScreenProps): React.JSX.Element {
 
   return (
     <View style={styles.container}>
-      {/* Banner offline — visible cuando los datos vienen del cache */}
+      {/* Banner offline — visible cuando los datos vienen del caché */}
       {data?.source === 'cache' && (
         <View style={styles.offlineBanner}>
           <Text style={styles.offlineText}>
-            ⚠️  Sin red — mostrando datos guardados localmente
+            ⚠️ Sin red — mostrando datos guardados localmente
           </Text>
         </View>
       )}
 
       <FlatList
-        data={sortedItems}
+        data={visibleProjects}
         keyExtractor={(item) => String(item.id)}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
@@ -109,14 +133,18 @@ export function HomeScreen({ navigation }: HomeScreenProps): React.JSX.Element {
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <Text style={styles.listHeaderText}>
-              {sortedItems.length} ítems · Orden: {sortOrder === 'asc' ? 'A→Z' : 'Z→A'}
+              {visibleProjects.length} proyectos · Orden:{' '}
+              {sortOrder === 'asc' ? 'A→Z' : 'Z→A'}
               {compactMode ? ' · Compacto' : ''}
+              {filterStatus !== 'all'
+                ? ` · ${STATUS_LABEL[filterStatus]}`
+                : ''}
             </Text>
           </View>
         }
         ListEmptyComponent={
           <View style={styles.centered}>
-            <Text style={TYPOGRAPHY.body}>No hay ítems</Text>
+            <Text style={TYPOGRAPHY.body}>No hay proyectos</Text>
           </View>
         }
       />
@@ -128,11 +156,20 @@ export function HomeScreen({ navigation }: HomeScreenProps): React.JSX.Element {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: SPACING.md },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: SPACING.md,
+  },
   list: { paddingVertical: SPACING.sm },
   listHeader: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs },
   listHeaderText: { ...TYPOGRAPHY.caption },
-  separator: { height: 1, backgroundColor: COLORS.border, marginHorizontal: SPACING.md },
+  separator: {
+    height: 1,
+    backgroundColor: COLORS.border,
+    marginHorizontal: SPACING.md,
+  },
   offlineBanner: {
     backgroundColor: '#78350f',
     paddingHorizontal: SPACING.md,
@@ -166,5 +203,6 @@ const styles = StyleSheet.create({
   avatarText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   rowContent: { flex: 1, gap: 2 },
   rowTitle: { ...TYPOGRAPHY.body, fontWeight: '600' },
-  rowBody: { ...TYPOGRAPHY.caption },
+  rowLocation: { ...TYPOGRAPHY.caption, fontSize: 12 },
+  rowStatus: { ...TYPOGRAPHY.caption, fontSize: 12, color: COLORS.warning },
 });
